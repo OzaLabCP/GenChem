@@ -1,0 +1,2550 @@
+<style>
+  #abs-spec-sim {
+    width: 100%;
+    color: var(--foreground);
+  }
+
+  #abs-spec-sim .sim-header,
+  #abs-spec-sim .step-nav,
+  #abs-spec-sim .sim-stage,
+  #abs-spec-sim .action-row,
+  #abs-spec-sim .feedback,
+  #abs-spec-sim .apparatus,
+  #abs-spec-sim .tube-rack,
+  #abs-spec-sim .chart-wrap,
+  #abs-spec-sim .notebook {
+    margin-top: 16px;
+  }
+
+  #abs-spec-sim .sim-header h1,
+  #abs-spec-sim .sim-stage h2,
+  #abs-spec-sim .sim-stage h3,
+  #abs-spec-sim .sim-stage p {
+    margin-top: 0;
+  }
+
+  #abs-spec-sim .sim-header p,
+  #abs-spec-sim .step-kicker,
+  #abs-spec-sim .helper,
+  #abs-spec-sim .feedback {
+    color: var(--muted-foreground);
+  }
+
+  #abs-spec-sim .step-kicker {
+    margin-bottom: 4px;
+  }
+
+  #abs-spec-sim .step-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #abs-spec-sim .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1.1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  #abs-spec-sim .wavelength-track-align {
+    padding-inline: 58px 18px;
+  }
+
+  #abs-spec-sim .spectrum-legend {
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+
+  #abs-spec-sim .spectrum-key {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  #abs-spec-sim .spectrum-key[aria-pressed="false"] {
+    opacity: 0.45;
+  }
+
+  #abs-spec-sim .spectrum-swatch {
+    width: 18px;
+    height: 3px;
+    background: var(--series-color);
+  }
+
+  #abs-spec-sim .spectrum-point {
+    stroke: var(--background);
+    stroke-width: 2;
+  }
+
+  #abs-spec-sim .field-stack {
+    display: grid;
+    gap: 14px;
+  }
+
+  #abs-spec-sim .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  #abs-spec-sim .feedback {
+    min-height: 24px;
+  }
+
+  #abs-spec-sim .feedback.good {
+    color: var(--green);
+  }
+
+  #abs-spec-sim .feedback.caution {
+    color: var(--orange);
+  }
+
+  #abs-spec-sim .feedback.bad {
+    color: var(--red);
+  }
+
+  #abs-spec-sim .apparatus {
+    min-height: 210px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 28px;
+    padding: 12px 0;
+  }
+
+  #abs-spec-sim .candy-station,
+  #abs-spec-sim .beaker-station,
+  #abs-spec-sim .bottle-station {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
+
+  #abs-spec-sim .candy {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--primary-foreground);
+    background: var(--dye-color, var(--blue));
+    box-shadow: inset -8px -10px 0 color-mix(in srgb, var(--foreground) 14%, transparent);
+    transition: transform 500ms ease, opacity 500ms ease;
+  }
+
+  #abs-spec-sim .candy::after {
+    content: "S";
+    font-weight: 500;
+  }
+
+  #abs-spec-sim .candy.is-dissolved {
+    transform: scale(0.62);
+    opacity: 0.18;
+  }
+
+  #abs-spec-sim .beaker {
+    width: 118px;
+    height: 138px;
+    border: 3px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 16px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #abs-spec-sim .beaker::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--fill-height, 12%);
+    background: color-mix(in srgb, var(--solution-color, var(--dye-color, var(--blue))) var(--fill-strength, 0%), transparent);
+    transition: height 700ms ease, background 700ms ease;
+  }
+
+  #abs-spec-sim .beaker::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    top: 28px;
+    height: 1px;
+    background: var(--border);
+    box-shadow: 0 24px 0 var(--border), 0 48px 0 var(--border), 0 72px 0 var(--border);
+  }
+
+  #abs-spec-sim .swirl .beaker::before {
+    animation: liquid-swirl 750ms ease-in-out;
+  }
+
+  @keyframes liquid-swirl {
+    0%, 100% { transform: skewY(0deg); }
+    35% { transform: skewY(5deg); }
+    70% { transform: skewY(-4deg); }
+  }
+
+  #abs-spec-sim .tube-rack {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+
+  #abs-spec-sim .tube-unit {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+
+  #abs-spec-sim .tube {
+    width: 36px;
+    height: 112px;
+    border: 2px solid var(--border);
+    border-top-width: 4px;
+    border-radius: 4px 4px 18px 18px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #abs-spec-sim .tube-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    background: color-mix(in srgb, var(--tube-color, var(--dye-color, var(--blue))) var(--strength, 8%), transparent);
+    transition: height 500ms ease;
+  }
+
+  #abs-spec-sim .tube.is-filled .tube-fill {
+    height: var(--tube-fill-height, 76%);
+  }
+
+  #abs-spec-sim .tube-rack.is-mixing .tube-unit {
+    animation: mix-tube 680ms ease-in-out;
+  }
+
+  @keyframes mix-tube {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    25% { transform: rotate(7deg) translateY(-5px); }
+    55% { transform: rotate(-7deg) translateY(-3px); }
+    78% { transform: rotate(4deg) translateY(-2px); }
+  }
+
+  #abs-spec-sim .chart-wrap {
+    width: 100%;
+    min-height: 290px;
+    position: relative;
+  }
+
+  #abs-spec-sim .chart-wrap svg {
+    display: block;
+    width: 100%;
+  }
+
+  #abs-spec-sim .chart-frame,
+  #abs-spec-sim .chart-grid,
+  #abs-spec-sim .axis-line {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  #abs-spec-sim .chart-grid {
+    opacity: 0.55;
+  }
+
+  #abs-spec-sim .spectrum-line,
+  #abs-spec-sim .fit-line {
+    fill: none;
+    stroke: var(--viz-series-1);
+    stroke-width: 3;
+  }
+
+  #abs-spec-sim .wavelength-cursor {
+    stroke: var(--viz-series-2);
+    stroke-width: 2;
+  }
+
+  #abs-spec-sim .standard-point {
+    fill: var(--viz-series-1);
+  }
+
+  #abs-spec-sim .unknown-point {
+    fill: var(--viz-series-2);
+    stroke: var(--foreground);
+    stroke-width: 2;
+  }
+
+  #abs-spec-sim .chart-text,
+  #abs-spec-sim .axis-title {
+    fill: var(--foreground);
+    font-size: 12px;
+  }
+
+  #abs-spec-sim .axis-note {
+    fill: var(--muted-foreground);
+    font-size: 12px;
+  }
+
+  #abs-spec-sim .quality-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  #abs-spec-sim .quality-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  #abs-spec-sim .quality-mark {
+    width: 18px;
+    flex: 0 0 18px;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+
+  #abs-spec-sim .quality-item.pass .quality-mark {
+    color: var(--green);
+  }
+
+  #abs-spec-sim .quality-item.warn .quality-mark {
+    color: var(--orange);
+  }
+
+  #abs-spec-sim .equation {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #abs-spec-sim [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 680px) {
+    #abs-spec-sim .stage-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #abs-spec-sim .step-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #abs-spec-sim .tube-rack {
+      gap: 4px;
+    }
+
+    #abs-spec-sim .apparatus {
+      gap: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #abs-spec-sim *,
+    #abs-spec-sim *::before,
+    #abs-spec-sim *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Self-contained visual system for the conversation renderer. */
+  #abs-spec-sim {
+    color-scheme: light dark;
+    --background: light-dark(#f5f7fb, #101521);
+    --foreground: light-dark(#172033, #edf2ff);
+    --card: light-dark(#ffffff, #181f2e);
+    --card-foreground: var(--foreground);
+    --muted: light-dark(#edf1f7, #202a3b);
+    --muted-foreground: light-dark(#647089, #aab5ca);
+    --primary: light-dark(#3855d6, #8295ff);
+    --primary-foreground: light-dark(#ffffff, #0d1320);
+    --accent: light-dark(#e8ebff, #283154);
+    --accent-foreground: light-dark(#263da8, #d9e0ff);
+    --destructive: light-dark(#c83b4b, #ff8290);
+    --border: light-dark(#d8dfec, #303b50);
+    --input: var(--border);
+    --ring: light-dark(#3855d6, #9aa8ff);
+    --blue: light-dark(#2563eb, #6ea8ff);
+    --orange: light-dark(#d97706, #ffb454);
+    --green: light-dark(#09805c, #47d7a2);
+    --red: light-dark(#d13d50, #ff7184);
+    --purple: light-dark(#7c3aed, #b694ff);
+    --yellow: light-dark(#d8a300, #f7cc55);
+    --viz-series-1: light-dark(#3855d6, #8fa0ff);
+    --viz-series-2: light-dark(#d64b77, #ff8aaf);
+    --viz-series-3: light-dark(#09805c, #47d7a2);
+    --viz-series-4: light-dark(#d97706, #ffb454);
+    --viz-series-5: light-dark(#7c3aed, #b694ff);
+    --viz-series-6: light-dark(#1685a1, #61d2ec);
+    --font-size-base: 15px;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--primary) 17%, transparent), transparent 34%),
+      radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--purple) 9%, transparent), transparent 30%),
+      var(--background);
+    box-shadow: 0 22px 60px color-mix(in srgb, var(--foreground) 11%, transparent);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: var(--font-size-base);
+    line-height: 1.48;
+  }
+
+  #abs-spec-sim *,
+  #abs-spec-sim *::before,
+  #abs-spec-sim *::after {
+    box-sizing: border-box;
+  }
+
+  #abs-spec-sim .sim-header {
+    position: relative;
+    margin-top: 0;
+    padding: 2px 4px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #abs-spec-sim .sim-header::before {
+    content: "VIRTUAL ANALYTICAL CHEMISTRY";
+    display: block;
+    margin-bottom: 7px;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+  }
+
+  #abs-spec-sim .sim-header h1 {
+    margin: 0;
+    max-width: 720px;
+    color: var(--foreground);
+    font-size: clamp(27px, 4vw, 42px);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+  }
+
+  #abs-spec-sim .sim-header p {
+    max-width: 660px;
+    margin: 10px 0 0;
+    color: var(--muted-foreground);
+    font-size: 15px;
+  }
+
+  #abs-spec-sim .progress {
+    width: 100%;
+    height: 5px;
+    margin: 18px 0 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--muted);
+  }
+
+  #abs-spec-sim .progress-bar {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary), var(--purple));
+    transition: width 320ms ease;
+  }
+
+  #abs-spec-sim .step-nav {
+    margin-top: 12px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--card) 75%, transparent);
+  }
+
+  #abs-spec-sim button {
+    min-height: 40px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 7%, transparent);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 120ms ease, border-color 120ms ease, background 120ms ease, color 120ms ease;
+  }
+
+  #abs-spec-sim button:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    transform: translateY(-1px);
+  }
+
+  #abs-spec-sim button:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  #abs-spec-sim button:focus-visible,
+  #abs-spec-sim select:focus-visible,
+  #abs-spec-sim input:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--ring) 35%, transparent);
+    outline-offset: 2px;
+  }
+
+  #abs-spec-sim button:disabled {
+    cursor: not-allowed;
+    opacity: 0.46;
+    box-shadow: none;
+  }
+
+  #abs-spec-sim button.btn-primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 70%, var(--purple)));
+    color: var(--primary-foreground);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+
+  #abs-spec-sim .step-nav button {
+    width: 100%;
+    min-height: 42px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+  }
+
+  #abs-spec-sim .step-nav button.btn-primary {
+    background: var(--card);
+    color: var(--primary);
+    box-shadow: 0 5px 15px color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+
+  #abs-spec-sim .sim-stage {
+    min-height: 470px;
+    margin-top: 16px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    box-shadow: 0 14px 35px color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+
+  #abs-spec-sim .sim-stage h2 {
+    margin: 0 0 22px;
+    color: var(--foreground);
+    font-size: clamp(23px, 3vw, 31px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  #abs-spec-sim .step-kicker {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #abs-spec-sim .field-stack {
+    gap: 16px;
+  }
+
+  #abs-spec-sim label.form-label {
+    display: grid;
+    gap: 7px;
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  #abs-spec-sim select,
+  #abs-spec-sim input[type="number"] {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 11px;
+    border: 1px solid var(--input);
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 15px;
+  }
+
+  #abs-spec-sim input[type="range"] {
+    width: 100%;
+    min-height: 26px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  #abs-spec-sim input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--primary);
+  }
+
+  #abs-spec-sim label.form-check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 0;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  #abs-spec-sim .action-row {
+    margin-top: 18px;
+  }
+
+  #abs-spec-sim .feedback {
+    min-height: 0;
+    margin-top: 14px;
+    padding: 11px 13px;
+    border-left: 3px solid var(--primary);
+    border-radius: 4px 10px 10px 4px;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+
+  #abs-spec-sim .feedback:empty {
+    display: none;
+  }
+
+  #abs-spec-sim .feedback.good {
+    border-left-color: var(--green);
+    color: var(--green);
+  }
+
+  #abs-spec-sim .feedback.caution {
+    border-left-color: var(--orange);
+    color: var(--orange);
+  }
+
+  #abs-spec-sim .feedback.bad {
+    border-left-color: var(--red);
+    color: var(--red);
+  }
+
+  #abs-spec-sim .helper,
+  #abs-spec-sim .text-muted,
+  #abs-spec-sim .text-small {
+    color: var(--muted-foreground);
+  }
+
+  #abs-spec-sim .text-small {
+    font-size: 12px;
+  }
+
+  #abs-spec-sim .tabular-nums,
+  #abs-spec-sim .text-end {
+    font-variant-numeric: tabular-nums;
+  }
+
+  #abs-spec-sim .apparatus {
+    position: relative;
+    min-height: 300px;
+    margin-top: 0;
+    padding: 36px 24px 58px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--primary) 5%, transparent), transparent 58%),
+      var(--background);
+  }
+
+  #abs-spec-sim .apparatus::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 36px;
+    left: 0;
+    height: 12px;
+    background: var(--muted);
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--foreground) 10%, transparent);
+  }
+
+  #abs-spec-sim .candy-station,
+  #abs-spec-sim .beaker-station {
+    position: relative;
+    z-index: 1;
+  }
+
+  #abs-spec-sim .candy {
+    width: 88px;
+    height: 88px;
+    border: 5px solid color-mix(in srgb, var(--dye-color) 65%, var(--card));
+    color: light-dark(#ffffff, #0d1320);
+    box-shadow:
+      inset -12px -14px 20px color-mix(in srgb, var(--foreground) 24%, transparent),
+      inset 9px 8px 14px color-mix(in srgb, #ffffff 38%, transparent),
+      0 16px 24px color-mix(in srgb, var(--dye-color) 24%, transparent);
+    font-size: 29px;
+  }
+
+  #abs-spec-sim .beaker {
+    width: 132px;
+    height: 166px;
+    border-color: color-mix(in srgb, var(--foreground) 35%, transparent);
+    border-width: 3px;
+    border-radius: 0 0 20px 20px;
+    background: linear-gradient(110deg, color-mix(in srgb, var(--card) 22%, transparent), transparent 48%);
+    box-shadow: 0 17px 24px color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+
+  #abs-spec-sim .beaker::before {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, #ffffff 20%, transparent), transparent 16%),
+      color-mix(in srgb, var(--solution-color, var(--dye-color)) var(--fill-strength, 0%), transparent);
+  }
+
+  #abs-spec-sim .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  #abs-spec-sim table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  #abs-spec-sim th,
+  #abs-spec-sim td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  #abs-spec-sim thead th {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  #abs-spec-sim tbody tr:last-child th,
+  #abs-spec-sim tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  #abs-spec-sim td.text-end,
+  #abs-spec-sim th.text-end {
+    text-align: right;
+  }
+
+  #abs-spec-sim td input[type="number"] {
+    width: 84px;
+    min-height: 36px;
+    padding: 6px 8px;
+  }
+
+  #abs-spec-sim .tube-rack {
+    min-height: 165px;
+    padding: 20px 16px 14px;
+    border-radius: 16px;
+    background:
+      linear-gradient(to top, var(--muted) 0 14px, transparent 14px),
+      color-mix(in srgb, var(--background) 75%, transparent);
+  }
+
+  #abs-spec-sim .tube {
+    width: 42px;
+    height: 124px;
+    border-color: color-mix(in srgb, var(--foreground) 32%, transparent);
+    background: color-mix(in srgb, var(--card) 28%, transparent);
+  }
+
+  #abs-spec-sim .chart-wrap {
+    min-height: 300px;
+    margin-top: 0;
+  }
+
+  #abs-spec-sim .chart-wrap svg {
+    overflow: visible;
+  }
+
+  #abs-spec-sim .card.viz-stat {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--background);
+  }
+
+  #abs-spec-sim .viz-stat-value {
+    margin-top: 3px;
+    color: var(--foreground);
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  #abs-spec-sim .quality-list {
+    gap: 0;
+    padding: 4px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  #abs-spec-sim .quality-item {
+    padding: 9px 0;
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+
+  #abs-spec-sim .equation {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 13px;
+  }
+
+  #abs-spec-sim .viz-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+  }
+
+  @media (max-width: 680px) {
+    #abs-spec-sim {
+      padding: 14px;
+      border-radius: 20px;
+    }
+
+    #abs-spec-sim .sim-stage {
+      min-height: 0;
+      padding: 20px 16px;
+      border-radius: 16px;
+    }
+
+    #abs-spec-sim .sim-header h1 {
+      font-size: 28px;
+    }
+
+    #abs-spec-sim .apparatus {
+      min-height: 250px;
+      padding-inline: 12px;
+    }
+
+    #abs-spec-sim .candy {
+      width: 70px;
+      height: 70px;
+      font-size: 24px;
+    }
+
+    #abs-spec-sim .beaker {
+      width: 112px;
+      height: 148px;
+    }
+  }
+
+  /* Continuous lab-bench flow */
+  #abs-spec-sim .step-nav {
+    display: none;
+  }
+
+  #abs-spec-sim .sim-stage {
+    display: grid;
+    gap: 22px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #abs-spec-sim .sim-stage > section,
+  #abs-spec-sim .sim-stage > section[hidden] {
+    position: relative;
+    display: block !important;
+    padding: 30px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+    box-shadow: 0 14px 35px color-mix(in srgb, var(--foreground) 7%, transparent);
+    transition: opacity 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+
+  #abs-spec-sim .sim-stage > section.is-active {
+    border-color: color-mix(in srgb, var(--primary) 48%, var(--border));
+    box-shadow: 0 18px 40px color-mix(in srgb, var(--primary) 11%, transparent);
+  }
+
+  #abs-spec-sim .sim-stage > section.is-complete .step-kicker::after {
+    content: "  ·  COMPLETE";
+    color: var(--green);
+  }
+
+  #abs-spec-sim .sim-stage > section.is-locked {
+    min-height: 210px;
+  }
+
+  #abs-spec-sim .sim-stage > section.is-locked::after {
+    content: "Complete the station above to unlock";
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-align: center;
+    backdrop-filter: blur(3px);
+  }
+
+  #abs-spec-sim .sim-stage > section:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    z-index: 25;
+    left: 52px;
+    bottom: -23px;
+    width: 2px;
+    height: 22px;
+    background: linear-gradient(var(--primary), var(--border));
+  }
+
+  /* Extraction bench */
+  #abs-spec-sim .apparatus {
+    min-height: 350px;
+    display: block;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--blue) 7%, transparent), transparent 55%),
+      linear-gradient(0deg, var(--muted) 0 58px, var(--background) 58px);
+  }
+
+  #abs-spec-sim .apparatus::after {
+    bottom: 50px;
+    height: 9px;
+  }
+
+  #abs-spec-sim .candy-station {
+    position: absolute;
+    z-index: 4;
+    top: 58px;
+    left: 17%;
+  }
+
+  #abs-spec-sim .beaker-station {
+    position: absolute;
+    z-index: 3;
+    right: 16%;
+    bottom: 69px;
+  }
+
+  #abs-spec-sim .candy {
+    width: 88px;
+    height: 72px;
+    border-radius: 50% / 46%;
+    transform-origin: center;
+    will-change: transform, opacity;
+  }
+
+  #abs-spec-sim .candy.is-dissolved {
+    opacity: 0;
+    transform: none;
+  }
+
+  #abs-spec-sim .beaker {
+    overflow: hidden;
+    border-top: 3px solid color-mix(in srgb, var(--foreground) 35%, transparent);
+    border-radius: 9px 9px 20px 20px;
+  }
+
+  #abs-spec-sim .beaker::before {
+    box-shadow: inset 0 7px 0 color-mix(in srgb, var(--card) 25%, transparent);
+  }
+
+  #abs-spec-sim .dissolve-cloud {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 14%;
+    width: 64px;
+    height: 78px;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.2);
+    background:
+      radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--dye-color) 72%, transparent), transparent 34%),
+      radial-gradient(circle at 68% 55%, color-mix(in srgb, var(--dye-color) 60%, transparent), transparent 39%),
+      radial-gradient(circle at 42% 82%, color-mix(in srgb, var(--dye-color) 48%, transparent), transparent 42%);
+    filter: blur(5px);
+    pointer-events: none;
+  }
+
+  #abs-spec-sim .beaker.dissolving .dissolve-cloud {
+    animation: dissolve-plume 1100ms ease-out both;
+  }
+
+  @keyframes dissolve-plume {
+    0% { opacity: 0.9; transform: translateX(-50%) translateY(25px) scale(0.25); }
+    55% { opacity: 0.68; transform: translateX(-50%) translateY(-12px) scale(1.05); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-28px) scale(1.55); }
+  }
+
+  /* Spectrometer path */
+  #abs-spec-sim .spectrometer-visual {
+    position: relative;
+    display: grid;
+    grid-template-columns: 66px minmax(24px, 1fr) 64px minmax(24px, 1fr) 96px;
+    align-items: center;
+    min-height: 128px;
+    margin-bottom: 18px;
+    padding: 32px 18px 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--background);
+  }
+
+  #abs-spec-sim .instrument-label {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #abs-spec-sim .light-source,
+  #abs-spec-sim .detector-module {
+    display: grid;
+    place-items: center;
+    min-height: 64px;
+    padding: 7px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--foreground);
+    text-align: center;
+  }
+
+  #abs-spec-sim .light-source span {
+    color: var(--yellow);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  #abs-spec-sim .detector-module span {
+    color: var(--muted-foreground);
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  #abs-spec-sim .detector-module strong {
+    margin-top: 3px;
+    color: var(--foreground);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  #abs-spec-sim .beam {
+    height: 4px;
+    opacity: 0.28;
+    background: linear-gradient(90deg, var(--yellow), var(--orange));
+    box-shadow: 0 0 9px color-mix(in srgb, var(--yellow) 55%, transparent);
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+
+  #abs-spec-sim .sample-chamber {
+    display: grid;
+    place-items: center;
+    height: 86px;
+    border-radius: 10px;
+    background: var(--muted);
+  }
+
+  #abs-spec-sim .mini-cuvette {
+    position: relative;
+    width: 34px;
+    height: 62px;
+    overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--foreground) 35%, transparent);
+    border-radius: 3px 3px 7px 7px;
+    background: color-mix(in srgb, var(--card) 35%, transparent);
+  }
+
+  #abs-spec-sim .mini-cuvette::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 72%;
+    background: color-mix(in srgb, var(--dye-color) 42%, transparent);
+  }
+
+  #abs-spec-sim .spectrometer-visual.is-calibrated .beam,
+  #abs-spec-sim .spectrometer-visual.is-scanning .beam,
+  #abs-spec-sim .spectrometer-visual.is-measured .beam {
+    opacity: 1;
+  }
+
+  #abs-spec-sim .spectrometer-visual.is-scanning .beam {
+    animation: beam-pulse 560ms ease-in-out infinite alternate;
+  }
+
+  #abs-spec-sim .spectrometer-visual.is-measured {
+    border-color: color-mix(in srgb, var(--green) 55%, var(--border));
+  }
+
+  @keyframes beam-pulse {
+    from { filter: brightness(0.85); }
+    to { filter: brightness(1.4); }
+  }
+
+  #abs-spec-sim .tube-fill {
+    transition-delay: var(--fill-delay, 0ms);
+  }
+
+  @media (max-width: 680px) {
+    #abs-spec-sim .sim-stage > section,
+    #abs-spec-sim .sim-stage > section[hidden] {
+      padding: 20px 16px;
+      border-radius: 16px;
+    }
+
+    #abs-spec-sim .candy-station { left: 9%; }
+    #abs-spec-sim .beaker-station { right: 8%; }
+
+    #abs-spec-sim .spectrometer-visual {
+      grid-template-columns: 52px minmax(18px, 1fr) 48px minmax(18px, 1fr) 72px;
+      padding-inline: 10px;
+    }
+
+    #abs-spec-sim .detector-module strong { font-size: 9px; }
+  }
+</style>
+
+<div id="abs-spec-sim" style="--dye-color: var(--blue);">
+  <header class="sim-header">
+    <h1>Candy dye: from coating to concentration</h1>
+    <p>Make the samples, operate the virtual spectrometer, and defend the concentration of your unknown.</p>
+  </header>
+
+  <div class="progress" role="progressbar" aria-label="Investigation progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar" style="width: 0%"></div>
+  </div>
+
+  <nav class="step-nav" aria-label="Investigation steps">
+    <button class="btn btn-primary" type="button" data-step-button="0" aria-current="step">1 · Extract</button>
+    <button class="btn" type="button" data-step-button="1" disabled>2 · Dilute</button>
+    <button class="btn" type="button" data-step-button="2" disabled>3 · Measure</button>
+    <button class="btn" type="button" data-step-button="3" disabled>4 · Analyze</button>
+  </nav>
+
+  <main class="sim-stage">
+    <section data-step="0" aria-labelledby="extract-title">
+      <div class="stage-grid">
+        <div>
+          <p class="step-kicker">Step 1 of 4 · Prepare the unknown</p>
+          <h2 id="extract-title">Dissolve the candy coating</h2>
+          <div class="field-stack">
+            <label class="form-label" for="candy-select">Candy to analyze
+              <select class="form-select" id="candy-select">
+                <option value="blue">Blue candy</option>
+                <option value="red">Red candy</option>
+                <option value="yellow">Yellow candy</option>
+                <option value="orange">Orange candy</option>
+                <option value="green">Green candy</option>
+                <option value="violet">Violet candy</option>
+              </select>
+            </label>
+
+            <label class="form-label" for="extract-volume">Extraction water (20 mL minimum): <span id="extract-volume-value" class="tabular-nums">25.0 mL</span>
+              <input class="form-range" id="extract-volume" type="range" min="20" max="50" step="1" value="25">
+            </label>
+
+            <label class="form-label" for="extract-time">Swirl time
+              <select class="form-select" id="extract-time">
+                <option value="10">10 s</option>
+                <option value="30" selected>30 s</option>
+                <option value="60">60 s</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="extract-action" type="button">Drop candy into water &amp; swirl</button>
+            <button class="btn" id="swirl-again" type="button" hidden>Swirl again (20 s)</button>
+          </div>
+          <div class="feedback" id="extract-feedback" aria-live="polite">The dye identity and amount are unknown. Record your candy and extraction volume as you would in the lab.</div>
+        </div>
+
+        <div class="apparatus" id="extract-apparatus" role="img" aria-label="A candy beside a beaker of extraction water">
+          <div class="candy-station">
+            <div class="candy" aria-hidden="true"></div>
+            <span class="text-small">Candy coating</span>
+          </div>
+          <div class="beaker-station">
+            <div class="beaker" id="extract-beaker" aria-hidden="true"><div class="dissolve-cloud"></div></div>
+            <span class="text-small" id="beaker-label">25.0 mL water</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-step="1" aria-labelledby="dilute-title" hidden>
+      <p class="step-kicker">Step 2 of 4 · Build the calibration set</p>
+      <h2 id="dilute-title">Prepare a blank and five standards</h2>
+
+      <h3>Choose a reference dye</h3>
+      <div class="viz-controls" aria-label="Reference dye decision">
+        <label class="form-label" for="reference-dye-select">Reference dye for your standards
+          <select class="form-select" id="reference-dye-select">
+            <option value="">Choose a dye</option>
+            <option value="red40">Red #40 · Allura Red</option>
+            <option value="yellow5">Yellow #5 · Tartrazine</option>
+            <option value="yellow6">Yellow #6 · Sunset Yellow</option>
+            <option value="green3">Green #3 · Fast Green</option>
+            <option value="blue1">Blue #1 · Brilliant Blue</option>
+            <option value="blue2">Blue #2 · Indigotine</option>
+          </select>
+        </label>
+        <label class="form-label" for="match-rationale">Why is this a reasonable reference for your candy?
+          <textarea class="form-control" id="match-rationale" rows="3" placeholder="State your initial evidence. You will test this choice by comparing spectra."></textarea>
+        </label>
+      </div>
+      <p class="helper" id="reference-details">Choose a dye to see the stock information supplied in the LabPal activity.</p>
+      <div class="action-row">
+        <button class="btn" id="commit-reference" type="button">Commit reference-dye choice</button>
+      </div>
+      <div class="feedback" id="reference-feedback" aria-live="polite">Candy color can guide an initial choice, but the measured spectrum must support the identity.</div>
+
+      <div class="viz-controls" aria-label="Dilution prediction">
+        <label class="form-label" for="prediction">Make a prediction: If a sample has twice as much dye, how much light will it absorb?
+          <select class="form-select" id="prediction">
+            <option value="">Choose your prediction</option>
+            <option value="halve">About half as much light</option>
+            <option value="same">About the same amount of light</option>
+            <option value="double">About twice as much light</option>
+          </select>
+        </label>
+        <button class="btn" id="prediction-check" type="button">Lock in my prediction</button>
+      </div>
+      <div class="feedback" id="prediction-feedback" aria-live="polite"></div>
+
+      <p class="helper">Stock: <strong id="stock-label" class="tabular-nums">choose a reference dye</strong>. Design your own standards. Use <strong>C<sub>2</sub> = C<sub>1</sub>V<sub>1</sub>/V<sub>2</sub></strong> and enter concentrations in M, matching the LabPal data table.</p>
+      <div class="table-responsive">
+        <table class="table table-sm" aria-label="Standard preparation table">
+          <thead>
+            <tr>
+              <th scope="col">Tube</th>
+              <th scope="col">Stock (mL)</th>
+              <th scope="col">Water (mL)</th>
+              <th scope="col" class="text-end">Total volume (mL)</th>
+              <th scope="col">Your concentration (M)</th>
+              <th scope="col" class="text-end">Absorbance</th>
+            </tr>
+          </thead>
+          <tbody id="standards-body"></tbody>
+        </table>
+      </div>
+
+      <label class="form-check">
+        <input class="form-check-input" id="mix-standards" type="checkbox">
+        <span class="form-check-label">Mix every tube thoroughly after adding water</span>
+      </label>
+
+      <div class="tube-rack" id="tube-rack" role="img" aria-label="Six empty standard tubes"></div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="prepare-standards" type="button">Prepare standards</button>
+      </div>
+      <div class="feedback" id="dilution-feedback" aria-live="polite">You may change the stock and water volumes before preparing the set.</div>
+    </section>
+
+    <section data-step="2" aria-labelledby="measure-title" hidden>
+      <p class="step-kicker">Step 3 of 4 · Collect absorbance data</p>
+      <h2 id="measure-title">Calibrate, find λ<sub>max</sub>, then measure</h2>
+
+      <div class="stage-grid">
+        <div class="field-stack">
+          <label class="form-label" for="blank-select">Calibration cuvette
+            <select class="form-select" id="blank-select">
+              <option value="air">Empty cuvette</option>
+              <option value="water">Deionized water</option>
+              <option value="stock">Stock dye solution</option>
+            </select>
+          </label>
+          <button class="btn" id="calibrate-action" type="button">1. Calibrate with the blank</button>
+          <div class="feedback" id="calibration-feedback" aria-live="polite">Choose what belongs in the blank cuvette.</div>
+
+          <!-- The dye extract is measured directly. -->
+
+          <label class="form-check">
+            <input class="form-check-input" id="wipe-cuvette" type="checkbox">
+            <span class="form-check-label">Wipe the clear cuvette faces</span>
+          </label>
+          <label class="form-check">
+            <input class="form-check-input" id="rinse-cuvette" type="checkbox">
+            <span class="form-check-label">Rinse the cuvette between solutions</span>
+          </label>
+
+          <div class="action-row">
+            <button class="btn" id="scan-action" type="button">2. Scan the dye extract to find lambda-max</button>
+          </div>
+          <div class="feedback" id="scan-feedback" aria-live="polite">First calibrate, then scan the dye extract to collect its spectrum.</div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="measure-action" type="button" disabled>4. Measure absorbance: standards &amp; dye extracts</button>
+          </div>
+          <div class="feedback" id="measure-feedback" aria-live="polite">Complete steps 1-3 before measuring absorbance.</div>
+
+      <div id="measurement-results" aria-live="polite" hidden>
+        <h3>Completed standard data</h3>
+        <div class="table-responsive">
+          <table class="table table-sm" aria-label="Completed standard absorbance data">
+            <thead>
+              <tr>
+                <th scope="col">Tube</th>
+                <th scope="col" class="text-end">Stock (mL)</th>
+                <th scope="col" class="text-end">Water (mL)</th>
+                <th scope="col" class="text-end">Total volume (mL)</th>
+                <th scope="col" class="text-end">Concentration (M)</th>
+                <th scope="col" class="text-end">Absorbance</th>
+              </tr>
+            </thead>
+            <tbody id="measurement-results-body"></tbody>
+          </table>
+        </div>
+      </div>
+        </div>
+
+        <div>
+          <div class="spectrometer-visual" id="spectrometer-visual" role="img" aria-label="Light passes through a cuvette to a detector">
+            <div class="instrument-label">Spectrometer light path</div>
+            <div class="light-source"><span aria-hidden="true">LIGHT</span></div>
+            <div class="beam" aria-hidden="true"></div>
+            <div class="sample-chamber" aria-hidden="true">
+              <div class="mini-cuvette"></div>
+            </div>
+            <div class="beam" aria-hidden="true"></div>
+            <div class="detector-module">
+              <span>Detector</span>
+              <strong id="instrument-signal">OFFLINE</strong>
+            </div>
+          </div>
+          <label class="form-label" for="wavelength">3. Move the wavelength marker to &lambda;max (the top of the peak): <span id="wavelength-value" class="tabular-nums">550 nm</span>
+            <div class="wavelength-track-align">
+              <input class="form-range" id="wavelength" type="range" min="400" max="700" step="1" value="550">
+            </div>
+          </label>
+          <div class="chart-wrap" id="spectrum-chart" role="img" aria-label="Absorbance spectra of the measured solutions"></div>
+          <div class="viz-row spectrum-legend text-small" id="spectrum-legend" aria-label="Measured solution spectra" hidden></div>
+          <div class="card viz-stat">
+            <div class="text-muted">Detector at selected wavelength</div>
+            <div class="viz-stat-value tabular-nums" id="detector-reading">—</div>
+            <div class="text-small" id="detector-note">Scan the extract to collect a spectrum.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-step="3" aria-labelledby="analyze-title" hidden>
+      <p class="step-kicker">Step 4 of 4 · Turn signal into concentration</p>
+      <h2 id="analyze-title">Use your standard curve</h2>
+
+      <h3>Decide whether the reference dye matches the candy extract</h3>
+      <div class="viz-controls" aria-label="Dye identity claim">
+        <label class="form-label" for="identity-claim">What do the spectra show?
+          <select class="form-select" id="identity-claim">
+            <option value="">Choose a claim</option>
+            <option value="same">The reference and candy extract are consistent with the same dye</option>
+            <option value="different">The reference and candy extract are not consistent with the same dye</option>
+          </select>
+        </label>
+        <label class="form-label" for="spectral-justification">Justify your claim with spectral evidence
+          <textarea class="form-control" id="spectral-justification" rows="3" placeholder="Compare peak wavelength (lambda-max) and overall spectral shape—not only solution color."></textarea>
+        </label>
+      </div>
+      <div class="action-row">
+        <button class="btn" id="check-identity" type="button">Check spectral claim</button>
+        <button class="btn" id="revise-reference" type="button" hidden>Change reference dye and remake standards</button>
+      </div>
+      <div class="feedback" id="identity-feedback" aria-live="polite">Use the measured curves to decide whether your reference dye is appropriate before quantifying the candy extract.</div>
+
+      <div class="stage-grid">
+        <div>
+          <div class="viz-controls" aria-label="Choose standard curve axes">
+            <label class="form-label" for="x-axis-choice">What belongs on the x-axis?
+              <select class="form-select" id="x-axis-choice" disabled>
+                <option value="">Choose a variable</option>
+                <option value="concentration">Standard dye concentration (M)</option>
+                <option value="absorbance">Absorbance</option>
+                <option value="wavelength">Wavelength (nm)</option>
+                <option value="total-volume">Total solution volume (mL)</option>
+              </select>
+            </label>
+            <label class="form-label" for="y-axis-choice">What belongs on the y-axis?
+              <select class="form-select" id="y-axis-choice" disabled>
+                <option value="">Choose a variable</option>
+                <option value="absorbance">Absorbance</option>
+                <option value="concentration">Standard dye concentration (M)</option>
+                <option value="wavelength">Wavelength (nm)</option>
+                <option value="total-volume">Total solution volume (mL)</option>
+              </select>
+            </label>
+            <label class="form-label" for="curve-samples-choice">Which measurements belong on the calibration graph?
+              <select class="form-select" id="curve-samples-choice" disabled>
+                <option value="">Choose the plotted samples</option>
+                <option value="standards">Blank and standards only</option>
+                <option value="all">Blank, standards, and candy extract</option>
+                <option value="extract">Candy extract only</option>
+              </select>
+            </label>
+            <label class="form-label" for="fit-choice">What kind of trendline represents Beer’s law?
+              <select class="form-select" id="fit-choice" disabled>
+                <option value="">Choose a trendline</option>
+                <option value="linear">Linear best-fit line</option>
+                <option value="connect">Connect each point in order</option>
+                <option value="quadratic">Quadratic curve</option>
+              </select>
+            </label>
+          </div>
+          <div class="action-row">
+            <button class="btn" id="check-axes" type="button" disabled>Check axis choices</button>
+            <button class="btn btn-primary" id="plot-curve" type="button" disabled>Plot the standard curve</button>
+          </div>
+          <div class="feedback" id="axis-feedback" aria-live="polite">Choose which measured quantity belongs on each axis.</div>
+          <div class="chart-wrap" id="curve-chart" role="img" aria-label="Standard curve plotting area">
+            <p class="text-muted">The graph will appear after you choose the axes and press “Plot the standard curve.”</p>
+          </div>
+          <p class="equation" id="fit-equation" hidden>A = —</p>
+        </div>
+
+        <div class="field-stack">
+          <div class="card viz-stat">
+            <div class="text-muted">Extract reading</div>
+            <div class="viz-stat-value tabular-nums" id="unknown-reading">—</div>
+            <div class="text-small" id="unknown-context">at selected wavelength</div>
+          </div>
+
+          <label class="form-label" for="student-concentration">Concentration of extract in dye (M)
+            <input class="form-control" id="student-concentration" type="number" min="0" step="any" inputmode="decimal" placeholder="For example, 4.20e-6" disabled>
+          </label>
+
+          <label class="form-label" for="range-claim">This result is based on…
+            <select class="form-select" id="range-claim" disabled>
+              <option value="">Choose</option>
+              <option value="interpolation">interpolation within the standards</option>
+              <option value="extrapolation">extrapolation beyond the standards</option>
+            </select>
+          </label>
+
+          <p class="helper" id="mass-calculation-data">After finding concentration, use n = cV and m = nM to determine the dye mass in one candy.</p>
+
+          <label class="form-label" for="student-mass">Mass of dye in one candy (mg)
+            <input class="form-control" id="student-mass" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter your calculated mass" disabled>
+          </label>
+
+          <button class="btn btn-primary" id="check-result" type="button" disabled>Check concentration and mass</button>
+          <div class="feedback" id="analysis-feedback" aria-live="polite">Use the standard-curve equation to find concentration; then use the extraction volume and molar mass to find dye mass.</div>
+
+          <div class="quality-list" id="quality-list" aria-label="Data quality checks"></div>
+
+          <div class="action-row">
+            <button class="btn" id="new-trial" type="button">Start a new candy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('abs-spec-sim');
+  if (!root || root.dataset.ready === 'true') return;
+  root.dataset.ready = 'true';
+
+  const dyes = {
+    red40:   { name: 'Red #40', trade: 'Allura Red', lambda: 504, epsilon: 26000, stock: 25, molarMass: 496.43, color: 'var(--red)' },
+    yellow5: { name: 'Yellow #5', trade: 'Tartrazine', lambda: 427, epsilon: 27300, stock: 25, molarMass: 534.37, color: 'var(--yellow)' },
+    yellow6: { name: 'Yellow #6', trade: 'Sunset Yellow', lambda: 482, epsilon: 23000, stock: 30, molarMass: 452.38, color: 'var(--orange)' },
+    green3:  { name: 'Green #3', trade: 'Fast Green', lambda: 625, epsilon: 86000, stock: 12, molarMass: 765.89, color: 'var(--green)' },
+    blue1:   { name: 'Blue #1', trade: 'Brilliant Blue', lambda: 630, epsilon: 130000, stock: 10, molarMass: 792.86, color: 'var(--blue)' },
+    blue2:   { name: 'Blue #2', trade: 'Indigotine', lambda: 610, epsilon: 61000, stock: 18, molarMass: 466.36, color: 'var(--purple)' }
+  };
+
+  const candies = {
+    blue:   { label: 'Blue candy', dyeKey: 'blue1', sampleColor: 'var(--orange)' },
+    red:    { label: 'Red candy', dyeKey: 'red40', sampleColor: 'var(--blue)' },
+    yellow: { label: 'Yellow candy', dyeKey: 'yellow5', sampleColor: 'var(--purple)' },
+    orange: { label: 'Orange candy', dyeKey: 'yellow6', sampleColor: 'var(--blue)' },
+    green:  { label: 'Green candy', dyeKey: 'green3', sampleColor: 'var(--purple)' },
+    violet: { label: 'Violet candy', dyeKey: 'blue2', sampleColor: 'var(--green)' }
+  };
+
+  const state = {
+    step: 0,
+    unlocked: 0,
+    extracted: false,
+    standardsPrepared: false,
+    calibrated: false,
+    scanned: false,
+    measured: false,
+    complete: false,
+    candyKey: 'blue',
+    referenceDyeKey: '',
+    referenceCommitted: false,
+    identityVerified: false,
+    extractVolumeMl: 25,
+    extractionTime: 30,
+    trialFactor: 0.42 + Math.random() * 0.27,
+    standardVolumes: Array(6).fill(null),
+    standardWaterVolumes: Array(6).fill(null),
+    standardConcentrationsStudent: Array(6).fill(null),
+    standards: [],
+    fit: null,
+    wavelength: 550,
+    measurementWavelength: null,
+    axesCorrect: false,
+    curvePlotted: false,
+    hiddenSpectra: [],
+    unknownAbsorbance: null,
+    unknownOriginalUM: null,
+    mixed: false,
+    wiped: false,
+    rinsed: false,
+    predicted: false
+  };
+
+  const $ = (selector) => root.querySelector(selector);
+  const $$ = (selector) => [...root.querySelectorAll(selector)];
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const fmt = (value, digits = 2) => Number(value).toFixed(digits);
+
+  function candy() {
+    return candies[state.candyKey];
+  }
+
+  function analyteDye() {
+    return dyes[candy().dyeKey];
+  }
+
+  function referenceDye() {
+    return dyes[state.referenceDyeKey] || null;
+  }
+
+  function signalAtFor(dyeInfo, concentrationUM, wavelength) {
+    const width = 38;
+    const spectralFraction = 0.035 + 0.965 * Math.exp(-0.5 * Math.pow((wavelength - dyeInfo.lambda) / width, 2));
+    return dyeInfo.epsilon * concentrationUM * 1e-6 * spectralFraction;
+  }
+
+  function pseudoNoise(index, amplitude) {
+    const seed = (index + 1) * 12.9898 + state.trialFactor * 78.233 + state.wavelength * 0.017;
+    const value = Math.sin(seed) * 43758.5453;
+    return ((value - Math.floor(value)) * 2 - 1) * amplitude;
+  }
+
+  function setFeedback(element, message, tone = '') {
+    element.textContent = message;
+    element.className = `feedback${tone ? ` ${tone}` : ''}`;
+  }
+
+  function fmtSci(value, digits = 3) {
+    if (!Number.isFinite(value)) return '—';
+    if (Math.abs(value) < 1e-15) return '0';
+    return Number(value).toExponential(digits - 1);
+  }
+
+  function inputValue(value) {
+    return Number.isFinite(value) ? String(value) : '';
+  }
+
+  function updateProgress() {
+    const values = [0, 25, 65, state.complete ? 100 : 82];
+    const value = values[state.step];
+    const progress = $('.progress');
+    progress.setAttribute('aria-valuenow', String(value));
+    $('.progress-bar').style.width = `${value}%`;
+  }
+
+  function goToStep(step, shouldScroll = false) {
+    if (step > state.unlocked) return;
+    state.step = step;
+    $$('[data-step]').forEach((panel, index) => {
+      const locked = index > state.unlocked;
+      panel.hidden = false;
+      panel.inert = locked;
+      panel.classList.toggle('is-locked', locked);
+      panel.classList.toggle('is-active', index === step);
+      panel.classList.toggle('is-complete', index < step);
+    });
+    $$('[data-step-button]').forEach((button, index) => {
+      button.classList.toggle('btn-primary', index === step);
+      if (index === step) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    updateProgress();
+    if (step === 2 && state.scanned) drawSpectrum();
+    if (step === 3 && state.measured && state.curvePlotted) drawCurve();
+    if (shouldScroll) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      setTimeout(() => {
+        const panel = root.querySelector(`[data-step="${step}"]`);
+        if (panel) panel.scrollIntoView({ behavior, block: 'start' });
+      }, 40);
+    }
+  }
+
+  function unlock(step) {
+    state.unlocked = Math.max(state.unlocked, step);
+    $$('[data-step-button]').forEach((button, index) => button.disabled = index > state.unlocked);
+    $$('[data-step]').forEach((panel, index) => {
+      const locked = index > state.unlocked;
+      panel.inert = locked;
+      panel.classList.toggle('is-locked', locked);
+    });
+  }
+
+  function applyCandy() {
+    const selectedKey = $('#candy-select').value;
+    if (!state.extracted && candies[selectedKey]) state.candyKey = selectedKey;
+    state.extractVolumeMl = Math.max(20, Number($('#extract-volume').value) || 25);
+    $('#extract-volume').value = String(state.extractVolumeMl);
+    $('#extract-volume-value').textContent = `${fmt(state.extractVolumeMl, 1)} mL`;
+    $('#beaker-label').textContent = `${fmt(state.extractVolumeMl, 1)} mL water`;
+    $('#extract-beaker').style.setProperty('--fill-height', `${20 + state.extractVolumeMl}%`);
+    root.style.setProperty('--dye-color', analyteDye().color);
+    $('#extract-beaker').style.setProperty('--solution-color', analyteDye().color);
+    state.unknownOriginalUM = analyteDye().stock * 20 * state.trialFactor / state.extractVolumeMl;
+    renderStandardsTable();
+    renderTubeRack();
+  }
+
+  function applyReferenceDye() {
+    const selected = referenceDye();
+    if (!selected) {
+      $('#stock-label').textContent = 'choose a reference dye';
+      $('#reference-details').textContent = 'Choose a dye to see the stock information supplied in the LabPal activity.';
+      return;
+    }
+    $('#stock-label').textContent = `${fmt(selected.stock, 1)} µM ${selected.name}`;
+    $('#reference-details').innerHTML = `<strong>${selected.name} (${selected.trade})</strong> · stock ${fmt(selected.stock, 1)} µM · molar mass ${fmt(selected.molarMass, 2)} g/mol. Determine λmax experimentally.`;
+  }
+
+  function renderStandardsTable() {
+    const body = $('#standards-body');
+    body.innerHTML = '';
+    state.standardVolumes.forEach((volume, index) => {
+      const water = state.standardWaterVolumes[index];
+      const total = Number.isFinite(volume) && Number.isFinite(water) ? volume + water : null;
+      const studentConcentration = state.standardConcentrationsStudent[index];
+      const absorbance = state.measured && state.standards[index] ? fmt(state.standards[index].a, 3) : '—';
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <th scope="row">${index === 0 ? 'Blank' : `S${index}`}</th>
+        <td><input class="form-control standard-volume" type="number" min="0" max="10" step="0.5" value="${inputValue(volume)}" ${state.standardsPrepared ? 'disabled' : ''} aria-label="Stock volume for ${index === 0 ? 'blank' : `standard ${index}`}"></td>
+        <td><input class="form-control water-volume" type="number" min="0" max="20" step="0.5" value="${inputValue(water)}" ${state.standardsPrepared ? 'disabled' : ''} aria-label="Water volume for ${index === 0 ? 'blank' : `standard ${index}`}"></td>
+        <td class="text-end tabular-nums total-volume-cell">${Number.isFinite(total) ? fmt(total, 1) : '—'}</td>
+        <td><input class="form-control standard-concentration" type="number" min="0" step="any" value="${inputValue(studentConcentration)}" placeholder="e.g., 4.0e-6" ${state.standardsPrepared ? 'disabled' : ''} aria-label="Calculated concentration in M for ${index === 0 ? 'blank' : `standard ${index}`}"></td>
+        <td class="text-end tabular-nums absorbance-cell">${absorbance}</td>`;
+      body.appendChild(row);
+    });
+
+    $$('.standard-volume').forEach((input, index) => {
+      input.addEventListener('input', () => {
+        state.measured = false;
+        state.standardsPrepared = false;
+        state.standardVolumes[index] = input.value === '' ? null : Number(input.value);
+        const row = input.closest('tr');
+        const total = Number.isFinite(state.standardVolumes[index]) && Number.isFinite(state.standardWaterVolumes[index])
+          ? state.standardVolumes[index] + state.standardWaterVolumes[index]
+          : null;
+        row.querySelector('.total-volume-cell').textContent = Number.isFinite(total) ? fmt(total, 1) : '';
+        row.querySelector('.absorbance-cell').textContent = '—';
+        renderTubeRack();
+      });
+    });
+
+    $$('.water-volume').forEach((input, index) => {
+      input.addEventListener('input', () => {
+        state.measured = false;
+        state.standardsPrepared = false;
+        state.standardWaterVolumes[index] = input.value === '' ? null : Number(input.value);
+        const row = input.closest('tr');
+        const total = Number.isFinite(state.standardVolumes[index]) && Number.isFinite(state.standardWaterVolumes[index])
+          ? state.standardVolumes[index] + state.standardWaterVolumes[index]
+          : null;
+        row.querySelector('.total-volume-cell').textContent = Number.isFinite(total) ? fmt(total, 1) : '';
+        row.querySelector('.absorbance-cell').textContent = '—';
+        renderTubeRack();
+      });
+    });
+
+    $$('.standard-concentration').forEach((input, index) => {
+      input.addEventListener('input', () => {
+        state.measured = false;
+        state.standardsPrepared = false;
+        state.standardConcentrationsStudent[index] = input.value === '' ? null : Number(input.value);
+        input.closest('tr').querySelector('.absorbance-cell').textContent = '—';
+      });
+    });
+  }
+
+  function renderMeasurementResults() {
+    const panel = $('#measurement-results');
+    const body = $('#measurement-results-body');
+    if (!state.measured) {
+      panel.hidden = true;
+      body.innerHTML = '';
+      return;
+    }
+    panel.querySelector('h3').textContent = `Completed standard data measured at ${state.measurementWavelength} nm`;
+    body.innerHTML = state.standardVolumes.map((volume, index) => `
+      <tr>
+        <th scope="row">${index === 0 ? 'Blank' : `S${index}`}</th>
+        <td class="text-end tabular-nums">${fmt(volume, 1)}</td>
+        <td class="text-end tabular-nums">${fmt(state.standardWaterVolumes[index], 1)}</td>
+        <td class="text-end tabular-nums">${fmt(volume + state.standardWaterVolumes[index], 1)}</td>
+        <td class="text-end tabular-nums">${fmtSci(state.standardConcentrationsStudent[index])}</td>
+        <td class="text-end tabular-nums">${fmt(state.standards[index].a, 3)}</td>
+      </tr>`).join('');
+    panel.hidden = false;
+  }
+
+  function renderTubeRack() {
+    const rack = $('#tube-rack');
+    rack.innerHTML = '';
+    const reference = referenceDye();
+    state.standardVolumes.forEach((volume, index) => {
+      const water = state.standardWaterVolumes[index];
+      const total = Number.isFinite(volume) && Number.isFinite(water) ? volume + water : 0;
+      const fraction = total > 0 ? volume / total : 0;
+      const strength = clamp(Math.round(7 + 73 * fraction), 7, 80);
+      const fillHeight = clamp(18 + total / 20 * 70, 18, 88);
+      const unit = document.createElement('div');
+      unit.className = 'tube-unit';
+      unit.innerHTML = `
+        <div class="tube${state.standardsPrepared ? ' is-filled' : ''}" aria-hidden="true">
+          <div class="tube-fill" style="--tube-color: ${reference ? reference.color : 'var(--muted-foreground)'}; --strength: ${index === 0 ? 2 : strength}%; --tube-fill-height: ${fillHeight}%; --fill-delay: ${index * 90}ms"></div>
+        </div>
+        <span class="text-small">${index === 0 ? 'Blank' : `S${index}`}</span>`;
+      rack.appendChild(unit);
+    });
+    rack.setAttribute('aria-label', state.standardsPrepared ? 'A blank and five prepared standard tubes' : 'Six empty standard tubes');
+  }
+
+  function validateStandards() {
+    const volumes = state.standardVolumes;
+    const waters = state.standardWaterVolumes;
+    const entered = state.standardConcentrationsStudent;
+    const reference = referenceDye();
+    if (!state.referenceCommitted || !reference) return 'Commit a reference-dye choice before preparing standards.';
+    if (volumes.some(v => !Number.isFinite(v))) return 'Enter your chosen stock volume for the blank and all five standards.';
+    if (waters.some(v => !Number.isFinite(v))) return 'Enter your chosen water volume for the blank and all five standards.';
+    if (entered.some(v => !Number.isFinite(v))) return 'Calculate and enter the concentration in M for every tube, including the blank.';
+    if (volumes.some(v => v < 0 || v > 10)) return 'Each stock volume must be from 0.0 to 10.0 mL.';
+    if (waters.some(v => v < 0 || v > 20)) return 'Each water volume must be from 0.0 to 20.0 mL.';
+    const totals = volumes.map((volume, index) => volume + waters[index]);
+    const badTotal = totals.findIndex(total => total < 2 || total > 20);
+    if (badTotal >= 0) return `${badTotal === 0 ? 'The blank' : `S${badTotal}`} must have a total volume from 2.0 to 20.0 mL.`;
+    if (Math.abs(volumes[0]) > 0.001 || waters[0] <= 0) return 'The blank must contain water but no stock dye.';
+    if (volumes.slice(1).some(volume => volume <= 0)) return 'Each standard S1–S5 must contain some stock dye.';
+
+    const expected = volumes.map((volume, index) => reference.stock * 1e-6 * volume / totals[index]);
+    const looksLikeMicromolar = expected.slice(1).every((value, index) => Math.abs(entered[index + 1] - value * 1e6) <= Math.max(0.02, value * 1e6 * 0.05));
+    if (looksLikeMicromolar) return 'Your dilution arithmetic looks consistent, but LabPal asks for concentration in M rather than µM.';
+    const mismatch = expected.findIndex((value, index) => value === 0
+      ? Math.abs(entered[index]) > 1e-10
+      : Math.abs(entered[index] - value) > value * 0.05);
+    if (mismatch >= 0) return `${mismatch === 0 ? 'The blank concentration' : `Your S${mismatch} concentration`} is not consistent with C₂ = C₁V₁/V₂. Check the total volume and M units.`;
+
+    const uniqueExpected = new Set(expected.slice(1).map(value => fmtSci(value, 2))).size;
+    const uniqueEntered = new Set(entered.slice(1).map(value => fmtSci(value, 2))).size;
+    if (uniqueExpected < 2 || uniqueEntered < 2) return 'Use at least two different nonzero standard concentrations so a line can be fit.';
+    return '';
+  }
+
+  function standardDesignNote() {
+    const reference = referenceDye();
+    const concentrations = state.standardVolumes.slice(1).map((volume, index) => {
+      const total = volume + state.standardWaterVolumes[index + 1];
+      return reference.stock * 1e-6 * volume / total;
+    });
+    const unique = new Set(concentrations.map(value => fmtSci(value, 2))).size;
+    const sorted = [...concentrations].sort((a, b) => a - b);
+    const ordered = concentrations.every((value, index) => Math.abs(value - sorted[index]) < 1e-12);
+    const spread = Math.max(...concentrations) / Math.min(...concentrations);
+    const notes = [];
+    if (unique < 5) notes.push('Some standards duplicate one another, so the curve has fewer independent concentration levels.');
+    if (spread < 2) notes.push('The standards cover a narrow concentration range.');
+    if (!ordered) notes.push('The tubes are not arranged from lowest to highest concentration, increasing carryover risk.');
+    return notes.join(' ');
+  }
+
+  function drawSpectrum() {
+    const container = $('#spectrum-chart');
+    if (!state.scanned || !container.clientWidth) return;
+    const width = Math.max(300, container.clientWidth);
+    const height = 290;
+    const margin = { top: 24, right: 18, bottom: 48, left: 58 };
+    const innerW = width - margin.left - margin.right;
+    const innerH = height - margin.top - margin.bottom;
+    const measuredUM = state.unknownOriginalUM;
+    const reference = referenceDye();
+    const analyte = analyteDye();
+    const standardShade = index => `color-mix(in srgb, ${reference.color} ${18 + index * 15}%, var(--background))`;
+    let series;
+    if (state.measured && state.standards.length) {
+      const measuredAt = state.measurementWavelength || state.wavelength;
+      series = state.standards.map((point, index) => {
+        const correction = point.a - signalAtFor(reference, point.actualCM * 1e6, measuredAt);
+        return {
+          id: `standard-${index}`,
+          label: index === 0 ? 'Blank' : `S${index}`,
+          color: index === 0 ? 'var(--muted-foreground)' : standardShade(index),
+          peak: reference.lambda,
+          valueAt: wavelength => Math.max(0, signalAtFor(reference, point.actualCM * 1e6, wavelength) + correction)
+        };
+      });
+      const extractCorrection = state.unknownAbsorbance - signalAtFor(analyte, state.unknownOriginalUM, measuredAt);
+      series.push({
+        id: 'extract',
+        label: 'Dye extract',
+        color: candy().sampleColor,
+        peak: analyte.lambda,
+        valueAt: wavelength => Math.max(0, signalAtFor(analyte, state.unknownOriginalUM, wavelength) + extractCorrection)
+      });
+    } else {
+      series = [{
+        id: 'extract',
+        label: 'Dye extract',
+        color: 'var(--viz-series-1)',
+        peak: analyte.lambda,
+        valueAt: wavelength => signalAtFor(analyte, measuredUM, wavelength)
+      }];
+    }
+
+    const maxA = Math.max(0.25, ...series.map(item => item.valueAt(item.peak) * 1.12));
+    const x = wavelength => margin.left + (wavelength - 400) / 300 * innerW;
+    const y = absorbance => margin.top + innerH - absorbance / maxA * innerH;
+    const xTicks = [400, 450, 500, 550, 600, 650, 700];
+    const yTicks = [0, maxA / 2, maxA];
+    const visibleSeries = series.filter(item => !state.hiddenSpectra.includes(item.id));
+    const extractSeries = series.find(item => item.id === 'extract');
+    const cursorA = extractSeries.valueAt(state.wavelength);
+    const lines = visibleSeries.map(item => {
+      const points = [];
+      for (let wavelength = 400; wavelength <= 700; wavelength += 4) {
+        points.push(`${x(wavelength).toFixed(1)},${y(item.valueAt(wavelength)).toFixed(1)}`);
+      }
+      const dash = item.id === 'standard-0' ? ' stroke-dasharray="5 4"' : '';
+      const strokeWidth = item.id === 'extract' ? 3.5 : 2;
+      return `<polyline class="spectrum-line" points="${points.join(' ')}" style="stroke:${item.color};stroke-width:${strokeWidth}"${dash}></polyline>`;
+    }).join('');
+    const markers = visibleSeries.map(item =>
+      `<circle class="spectrum-point" cx="${x(state.wavelength)}" cy="${y(item.valueAt(state.wavelength))}" r="${item.id === 'extract' ? 6 : 4.5}" style="fill:${item.color}" data-tooltip="${item.label}: ${fmt(item.valueAt(state.wavelength), 3)} absorbance at ${state.wavelength} nm"></circle>`
+    ).join('');
+    const labelWavelength = clamp(reference ? reference.lambda + 34 : analyte.lambda + 34, 434, 666);
+    const standardLabels = visibleSeries
+      .filter(item => /^standard-[1-5]$/.test(item.id))
+      .map(item => `
+        <line x1="${x(labelWavelength)}" x2="${x(labelWavelength) + 8}" y1="${y(item.valueAt(labelWavelength))}" y2="${y(item.valueAt(labelWavelength))}" style="stroke:${item.color};stroke-width:2"></line>
+        <text class="chart-text" x="${x(labelWavelength) + 12}" y="${y(item.valueAt(labelWavelength)) + 4}">${item.label}</text>`)
+      .join('');
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="spectrum-svg-title spectrum-svg-desc">
+        <title id="spectrum-svg-title">Absorbance spectra</title>
+        <desc id="spectrum-svg-desc">${state.measured ? 'Spectra for the blank, five standards, and dye extract.' : 'Spectrum of the dye extract.'} The selected wavelength is ${state.wavelength} nanometers.</desc>
+        <rect class="chart-frame" x="${margin.left}" y="${margin.top}" width="${innerW}" height="${innerH}"></rect>
+        ${yTicks.map(t => `<line class="chart-grid" x1="${margin.left}" x2="${margin.left + innerW}" y1="${y(t)}" y2="${y(t)}"></line><text class="chart-text" x="${margin.left - 8}" y="${y(t) + 4}" text-anchor="end">${fmt(t, 2)}</text>`).join('')}
+        ${xTicks.map(t => `<text class="chart-text" x="${x(t)}" y="${margin.top + innerH + 20}" text-anchor="middle">${t}</text>`).join('')}
+        ${lines}
+        <line class="wavelength-cursor" x1="${x(state.wavelength)}" x2="${x(state.wavelength)}" y1="${margin.top}" y2="${margin.top + innerH}"></line>
+        ${markers}
+        ${standardLabels}
+        <text class="axis-title" data-axis="x" x="${margin.left + innerW / 2}" y="${height - 8}" text-anchor="middle">Wavelength (nm)</text>
+        <text class="axis-title" data-axis="y" transform="translate(16 ${margin.top + innerH / 2}) rotate(-90)" text-anchor="middle">Absorbance</text>
+      </svg>`;
+
+    const legend = $('#spectrum-legend');
+    if (state.measured) {
+      legend.hidden = false;
+      legend.innerHTML = series.map(item => {
+        const visible = !state.hiddenSpectra.includes(item.id);
+        return `<button class="spectrum-key" type="button" aria-pressed="${visible}" data-spectrum-id="${item.id}" style="--series-color:${item.color}"><span class="spectrum-swatch" aria-hidden="true"></span>${item.label}</button>`;
+      }).join('');
+      $$('#spectrum-legend [data-spectrum-id]').forEach(button => {
+        button.addEventListener('click', () => {
+          const id = button.dataset.spectrumId;
+          state.hiddenSpectra = state.hiddenSpectra.includes(id)
+            ? state.hiddenSpectra.filter(value => value !== id)
+            : [...state.hiddenSpectra, id];
+          drawSpectrum();
+        });
+      });
+    } else {
+      legend.hidden = true;
+      legend.innerHTML = '';
+    }
+
+    $('#detector-reading').textContent = `${fmt(cursorA, 3)} A`;
+    const recordedNote = state.measured && state.measurementWavelength !== state.wavelength
+      ? `selected ${state.wavelength} nm · saved table measured at ${state.measurementWavelength} nm`
+      : `${state.wavelength} nm selected · dye-extract peak near ${analyte.lambda} nm`;
+    $('#detector-note').textContent = recordedNote;
+  }
+  function linearRegression(points) {
+    const n = points.length;
+    const sumX = points.reduce((s, p) => s + p.c, 0);
+    const sumY = points.reduce((s, p) => s + p.a, 0);
+    const sumXY = points.reduce((s, p) => s + p.c * p.a, 0);
+    const sumXX = points.reduce((s, p) => s + p.c * p.c, 0);
+    const denominator = n * sumXX - sumX * sumX;
+    const slope = (n * sumXY - sumX * sumY) / denominator;
+    const intercept = (sumY - slope * sumX) / n;
+    const meanY = sumY / n;
+    const ssTot = points.reduce((s, p) => s + Math.pow(p.a - meanY, 2), 0);
+    const ssRes = points.reduce((s, p) => s + Math.pow(p.a - (slope * p.c + intercept), 2), 0);
+    return { slope, intercept, r2: ssTot === 0 ? 1 : 1 - ssRes / ssTot };
+  }
+
+  function drawCurve() {
+    const container = $('#curve-chart');
+    if (!state.measured || !state.curvePlotted || !container.clientWidth) return;
+    const width = Math.max(300, container.clientWidth);
+    const height = 320;
+    const margin = { top: 24, right: 24, bottom: 56, left: 62 };
+    const innerW = width - margin.left - margin.right;
+    const innerH = height - margin.top - margin.bottom;
+    const maxC = Math.max(...state.standards.map(p => p.c)) * 1.08;
+    const maxDataA = Math.max(...state.standards.map(p => p.a), state.unknownAbsorbance);
+    const maxA = Math.max(0.25, maxDataA * 1.15);
+    const x = c => margin.left + c / maxC * innerW;
+    const y = a => margin.top + innerH - a / maxA * innerH;
+    const extractEstimate = (state.unknownAbsorbance - state.fit.intercept) / state.fit.slope;
+    const withinPlot = extractEstimate >= 0 && extractEstimate <= maxC;
+    const xTicks = [0, maxC / 4, maxC / 2, 3 * maxC / 4, maxC];
+    const yTicks = [0, maxA / 2, maxA];
+    const lineY0 = clamp(state.fit.intercept, 0, maxA);
+    const lineY1 = clamp(state.fit.slope * maxC + state.fit.intercept, 0, maxA);
+    container.innerHTML = `
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="curve-svg-title curve-svg-desc">
+        <title id="curve-svg-title">Standard curve</title>
+        <desc id="curve-svg-desc">Six standard points and a linear fit with R squared ${fmt(state.fit.r2, 4)}.</desc>
+        <rect class="chart-frame" x="${margin.left}" y="${margin.top}" width="${innerW}" height="${innerH}"></rect>
+        ${yTicks.map(t => `<line class="chart-grid" x1="${margin.left}" x2="${margin.left + innerW}" y1="${y(t)}" y2="${y(t)}"></line><text class="chart-text" x="${margin.left - 8}" y="${y(t) + 4}" text-anchor="end">${fmt(t, 2)}</text>`).join('')}
+        ${xTicks.map(t => `<text class="chart-text" x="${x(t)}" y="${margin.top + innerH + 20}" text-anchor="middle">${fmtSci(t, 2)}</text>`).join('')}
+        <line class="fit-line" x1="${x(0)}" y1="${y(lineY0)}" x2="${x(maxC)}" y2="${y(lineY1)}"></line>
+        ${state.standards.map((p, i) => `<circle class="standard-point" cx="${x(p.c)}" cy="${y(p.a)}" r="6" data-tooltip="${i === 0 ? 'Blank' : `S${i}`}: ${fmtSci(p.c)} M, ${fmt(p.a, 3)} A"></circle>`).join('')}
+        ${withinPlot ? `<line class="chart-grid" x1="${x(extractEstimate)}" x2="${x(extractEstimate)}" y1="${y(state.unknownAbsorbance)}" y2="${y(0)}"></line><circle class="unknown-point" cx="${x(extractEstimate)}" cy="${y(state.unknownAbsorbance)}" r="7" data-tooltip="Dye extract: ${fmt(state.unknownAbsorbance, 3)} A"></circle>` : ''}
+        <text class="axis-title" data-axis="x" x="${margin.left + innerW / 2}" y="${height - 8}" text-anchor="middle">Dye concentration (M)</text>
+        <text class="axis-title" data-axis="y" transform="translate(16 ${margin.top + innerH / 2}) rotate(-90)" text-anchor="middle">Absorbance</text>
+      </svg>`;
+  }
+
+  function setAnalysisEnabled(enabled) {
+    $('#student-concentration').disabled = !enabled;
+    $('#student-mass').disabled = !enabled;
+    $('#range-claim').disabled = !enabled;
+    $('#check-result').disabled = !enabled;
+  }
+
+  function setAxisControlsEnabled(enabled) {
+    $('#x-axis-choice').disabled = !enabled;
+    $('#y-axis-choice').disabled = !enabled;
+    $('#curve-samples-choice').disabled = !enabled;
+    $('#fit-choice').disabled = !enabled;
+    $('#check-axes').disabled = !enabled;
+  }
+
+  function resetCurveBuilder(clearChoices = true) {
+    state.axesCorrect = false;
+    state.curvePlotted = false;
+    if (clearChoices) {
+      $('#x-axis-choice').value = '';
+      $('#y-axis-choice').value = '';
+      $('#curve-samples-choice').value = '';
+      $('#fit-choice').value = '';
+    }
+    setAxisControlsEnabled(state.identityVerified);
+    $('#plot-curve').disabled = true;
+    $('#fit-equation').hidden = true;
+    $('#fit-equation').textContent = 'A = —';
+    $('#curve-chart').innerHTML = '<p class="text-muted">The graph will appear after you choose the axes and press “Plot the standard curve.”</p>';
+    setAnalysisEnabled(false);
+    setFeedback($('#axis-feedback'), 'Choose which measured quantity belongs on each axis.');
+    setFeedback($('#analysis-feedback'), 'Build and plot the standard curve before calculating the extract concentration and dye mass.');
+  }
+
+  function updateQualityList() {
+    const measuredAt = state.measurementWavelength ?? state.wavelength;
+    const nearPeak = Math.abs(measuredAt - analyteDye().lambda) <= 10;
+    const quality = [
+      { pass: state.mixed, yes: 'Standards were mixed after dilution.', no: 'Unmixed standards added scatter.' },
+      { pass: state.wiped, yes: 'Cuvette faces were clean.', no: 'Fingerprints added a positive absorbance bias.' },
+      { pass: state.rinsed, yes: 'Cuvette was rinsed between samples.', no: 'Carryover shifted later readings.' },
+      { pass: nearPeak, yes: `Measurement used λmax (${analyteDye().lambda} nm).`, no: `Measured at ${measuredAt} nm, away from λmax (${analyteDye().lambda} nm).` }
+    ];
+    $('#quality-list').innerHTML = quality.map(item => `
+      <div class="quality-item ${item.pass ? 'pass' : 'warn'}">
+        <span class="quality-mark" aria-hidden="true">${item.pass ? '✓' : '△'}</span>
+        <span>${item.pass ? item.yes : item.no}</span>
+      </div>`).join('');
+  }
+
+  $('#candy-select').addEventListener('change', event => {
+    if (state.extracted) return;
+    state.candyKey = event.target.value;
+    applyCandy();
+  });
+
+  $('#reference-dye-select').addEventListener('change', event => {
+    if (state.standardsPrepared) return;
+    const previous = state.referenceDyeKey;
+    state.referenceDyeKey = event.target.value;
+    state.referenceCommitted = false;
+    if (previous && previous !== state.referenceDyeKey) {
+      state.standardConcentrationsStudent = Array(6).fill(null);
+      renderStandardsTable();
+    }
+    applyReferenceDye();
+    renderTubeRack();
+    setFeedback($('#reference-feedback'), 'Record why this dye is a reasonable initial choice, then commit it. The spectra will test your idea.');
+  });
+
+  $('#match-rationale').addEventListener('input', () => {
+    if (!state.standardsPrepared) state.referenceCommitted = false;
+  });
+
+  $('#commit-reference').addEventListener('click', () => {
+    const selected = referenceDye();
+    const rationale = $('#match-rationale').value.trim();
+    if (!selected) {
+      setFeedback($('#reference-feedback'), 'Choose a reference dye before committing your decision.', 'bad');
+      return;
+    }
+    if (rationale.length < 20) {
+      setFeedback($('#reference-feedback'), 'Explain your initial evidence in a complete sentence. You will test it with spectra later.', 'bad');
+      return;
+    }
+    state.referenceCommitted = true;
+    setFeedback($('#reference-feedback'), `Choice recorded: ${selected.name}. Now design standards that can test Beer’s law and quantify the extract.`, 'good');
+  });
+
+  $('#extract-volume').addEventListener('input', event => {
+    if (state.extracted) return;
+    state.extractVolumeMl = Number(event.target.value);
+    $('#extract-volume-value').textContent = `${fmt(state.extractVolumeMl, 1)} mL`;
+    $('#beaker-label').textContent = `${fmt(state.extractVolumeMl, 1)} mL water`;
+    $('#extract-beaker').style.setProperty('--fill-height', `${20 + state.extractVolumeMl}%`);
+    state.unknownOriginalUM = analyteDye().stock * 20 * state.trialFactor / state.extractVolumeMl;
+  });
+
+  $('#extract-action').addEventListener('click', () => {
+    state.extractionTime = Number($('#extract-time').value);
+    state.extracted = true;
+    if (state.extractionTime === 10) state.unknownOriginalUM *= 0.88;
+    $('#candy-select').disabled = true;
+    $('#extract-volume').disabled = true;
+    $('#extract-time').disabled = true;
+    $('#extract-action').disabled = true;
+    const candyEl = $('.candy');
+    const beakerEl = $('#extract-beaker');
+    beakerEl.style.setProperty('--solution-color', analyteDye().color);
+    const candyBox = candyEl.getBoundingClientRect();
+    const beakerBox = beakerEl.getBoundingClientRect();
+    const dx = beakerBox.left + beakerBox.width / 2 - (candyBox.left + candyBox.width / 2);
+    const dy = beakerBox.top + beakerBox.height * 0.56 - (candyBox.top + candyBox.height / 2);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reducedMotion ? 1 : 1250;
+    const drop = candyEl.animate([
+      { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
+      { transform: `translate(${dx * 0.42}px, ${dy * 0.2 - 24}px) rotate(42deg) scale(0.94)`, opacity: 1, offset: 0.42 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(128deg) scale(0.72)`, opacity: 0.96, offset: 0.78 },
+      { transform: `translate(${dx}px, ${dy + 24}px) rotate(155deg) scale(0.24)`, opacity: 0, offset: 1 }
+    ], { duration, easing: 'cubic-bezier(.32,.72,.22,1)', fill: 'forwards' });
+    setTimeout(() => {
+      beakerEl.classList.add('dissolving');
+      $('#extract-apparatus').classList.add('swirl');
+      beakerEl.style.setProperty('--fill-strength', `${state.extractionTime === 10 ? 45 : 68}%`);
+      beakerEl.style.setProperty('--fill-height', `${20 + state.extractVolumeMl}%`);
+    }, reducedMotion ? 0 : 720);
+    drop.finished.then(() => candyEl.classList.add('is-dissolved')).catch(() => {});
+    const extractionNote = state.extractionTime === 10 ? 'Only a brief swirl: some coating may remain undissolved.' : 'The visible coating has transferred into the water.';
+    setFeedback($('#extract-feedback'), `${extractionNote} Record the extract volume: ${fmt(state.extractVolumeMl, 1)} mL.`, state.extractionTime === 10 ? 'caution' : 'good');
+    setTimeout(() => {
+      unlock(1);
+      if (state.extractionTime === 10) $('#swirl-again').hidden = false;
+    }, duration + 160);
+  });
+
+  $('#swirl-again').addEventListener('click', () => {
+    const button = $('#swirl-again');
+    const beakerEl = $('#extract-beaker');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    button.disabled = true;
+    state.unknownOriginalUM /= 0.88;
+    state.extractionTime = 30;
+    beakerEl.classList.remove('dissolving');
+    $('#extract-apparatus').classList.remove('swirl');
+    void beakerEl.offsetWidth;
+    beakerEl.classList.add('dissolving');
+    $('#extract-apparatus').classList.add('swirl');
+    beakerEl.style.setProperty('--fill-strength', '68%');
+    beakerEl.animate([
+      { transform: 'rotate(0deg)' },
+      { transform: 'rotate(2.5deg)' },
+      { transform: 'rotate(-2.5deg)' },
+      { transform: 'rotate(1.5deg)' },
+      { transform: 'rotate(0deg)' }
+    ], { duration: reducedMotion ? 1 : 900, easing: 'ease-in-out' });
+    setFeedback($('#extract-feedback'), `Additional swirling dissolved the remaining coating. Record the extract volume: ${fmt(state.extractVolumeMl, 1)} mL.`, 'good');
+    setTimeout(() => { button.hidden = true; }, reducedMotion ? 0 : 900);
+  });
+
+  $('#prediction-check').addEventListener('click', () => {
+    const answer = $('#prediction').value;
+    state.predicted = true;
+    if (answer === 'double') setFeedback($('#prediction-feedback'), 'Prediction recorded. Beer’s law predicts a proportional change when path length and wavelength stay fixed.', 'good');
+    else if (answer) setFeedback($('#prediction-feedback'), 'Prediction recorded. Keep it—your standard curve will test it.', 'caution');
+    else setFeedback($('#prediction-feedback'), 'Choose a prediction before committing.', 'bad');
+  });
+
+  $('#prepare-standards').addEventListener('click', () => {
+    const error = validateStandards();
+    if (error) {
+      setFeedback($('#dilution-feedback'), error, 'bad');
+      return;
+    }
+    if (!state.predicted || !$('#prediction').value) {
+      setFeedback($('#dilution-feedback'), 'Lock in your prediction before making the standards.', 'bad');
+      return;
+    }
+    state.mixed = $('#mix-standards').checked;
+    state.standardsPrepared = true;
+    $('#swirl-again').hidden = true;
+    $('#swirl-again').disabled = true;
+    $$('.standard-volume, .water-volume, .standard-concentration').forEach(input => input.disabled = true);
+    $('#reference-dye-select').disabled = true;
+    $('#match-rationale').disabled = true;
+    $('#commit-reference').disabled = true;
+    $('#mix-standards').disabled = state.mixed;
+    renderTubeRack();
+    const designNote = standardDesignNote();
+    const mixingNote = state.mixed
+      ? 'Blank and standards prepared and mixed.'
+      : 'Standards prepared, but not mixed. Check “Mix every tube” now if you want to mix them before measuring.';
+    setFeedback($('#dilution-feedback'), `${mixingNote}${designNote ? ` ${designNote}` : ''}`, state.mixed && !designNote ? 'good' : 'caution');
+    unlock(2);
+    // The next section is unlocked, but the student advances manually.
+  });
+
+  $('#mix-standards').addEventListener('change', event => {
+    if (!state.standardsPrepared || !event.target.checked) return;
+    state.mixed = true;
+    event.target.disabled = true;
+    const rack = $('#tube-rack');
+    rack.classList.remove('is-mixing');
+    void rack.offsetWidth;
+    rack.classList.add('is-mixing');
+    setTimeout(() => rack.classList.remove('is-mixing'), 700);
+    const note = state.measured
+      ? 'Tubes mixed. Use “4. Measure absorbance” again to replace the earlier unmixed readings.'
+      : 'All standards are now mixed and ready to measure.';
+    setFeedback($('#dilution-feedback'), note, state.measured ? 'caution' : 'good');
+  });
+
+  $('#calibrate-action').addEventListener('click', () => {
+    const blank = $('#blank-select').value;
+    if (blank !== 'water') {
+      state.calibrated = false;
+      $('#measure-action').disabled = true;
+      $('#spectrometer-visual').classList.remove('is-calibrated', 'is-measured');
+      $('#instrument-signal').textContent = 'ERROR';
+      const reason = blank === 'stock' ? 'Using dye as the blank would subtract part of the analyte signal.' : 'The blank must include the solvent and cuvette, not just air.';
+      setFeedback($('#calibration-feedback'), reason, 'bad');
+      return;
+    }
+    state.calibrated = true;
+    $('#measure-action').disabled = !state.scanned;
+    $('#spectrometer-visual').classList.add('is-calibrated');
+    $('#instrument-signal').textContent = 'ZEROED';
+    setFeedback($('#calibration-feedback'), 'Calibrated with water: lamp, solvent, and cuvette background are referenced out.', 'good');
+  });
+
+  $('#wavelength').addEventListener('input', event => {
+    state.wavelength = Number(event.target.value);
+    $('#wavelength-value').textContent = `${state.wavelength} nm`;
+    if (state.scanned) {
+      drawSpectrum();
+      $('#instrument-signal').textContent = `${fmt(signalAtFor(analyteDye(), state.unknownOriginalUM, state.wavelength), 3)} A`;
+    }
+    if (state.measured && state.measurementWavelength !== state.wavelength) {
+      setFeedback($('#measure-feedback'), `Marker moved to ${state.wavelength} nm. Saved absorbances were measured at ${state.measurementWavelength} nm; use step 4 again to remeasure.`, 'caution');
+    }
+  });
+
+  $('#scan-action').addEventListener('click', () => {
+    if (!state.calibrated) {
+      setFeedback($('#scan-feedback'), 'Complete step 1 with the deionized-water blank before scanning.', 'bad');
+      return;
+    }
+    state.scanned = true;
+    $('#measure-action').disabled = true;
+    setFeedback($('#scan-feedback'), 'Scanning the dye extract spectrum...');
+    const instrument = $('#spectrometer-visual');
+    instrument.classList.add('is-scanning');
+    $('#instrument-signal').textContent = 'SCANNING';
+    drawSpectrum();
+    setTimeout(() => {
+      instrument.classList.remove('is-scanning');
+      $('#instrument-signal').textContent = `${fmt(signalAtFor(analyteDye(), state.unknownOriginalUM, state.wavelength), 3)} A`;
+      $('#measure-action').disabled = false;
+      setFeedback($('#scan-feedback'), 'Spectrum collected. Continue with step 3 on the graph.', 'good');
+      setFeedback($('#measure-feedback'), 'After setting the marker to lambda-max, use step 4 to measure absorbance.', 'good');
+    }, 720);
+  });
+
+  $('#measure-action').addEventListener('click', () => {
+    if (!state.calibrated || !state.scanned) {
+      setFeedback($('#measure-feedback'), 'Calibrate with water and scan the dye extract before measuring absorbance.', 'bad');
+      return;
+    }
+    state.wiped = $('#wipe-cuvette').checked;
+    state.rinsed = $('#rinse-cuvette').checked;
+    const noiseAmplitude = 0.004 + (state.mixed ? 0 : 0.03) + (state.wiped ? 0 : 0.018);
+    let carryover = 0;
+    const reference = referenceDye();
+    state.standards = state.standardVolumes.map((volume, index) => {
+      const total = volume + state.standardWaterVolumes[index];
+      const actualCM = total > 0 ? reference.stock * 1e-6 * volume / total : 0;
+      const c = state.standardConcentrationsStudent[index];
+      let a = signalAtFor(reference, actualCM * 1e6, state.wavelength) + pseudoNoise(index, noiseAmplitude);
+      if (!state.rinsed && index > 0) a += carryover;
+      carryover = signalAtFor(reference, actualCM * 1e6, state.wavelength) * 0.018;
+      return { c, actualCM, a: Math.max(0, a) };
+    });
+    state.unknownAbsorbance = Math.max(0, signalAtFor(analyteDye(), state.unknownOriginalUM, state.wavelength) + pseudoNoise(9, noiseAmplitude));
+    if (!state.wiped) state.unknownAbsorbance += 0.018;
+    if (!state.rinsed) state.unknownAbsorbance += state.standards[state.standards.length - 1].a * 0.018;
+    state.fit = linearRegression(state.standards);
+    state.measured = true;
+    state.measurementWavelength = state.wavelength;
+    state.hiddenSpectra = [];
+    $('#spectrometer-visual').classList.remove('is-scanning');
+    $('#spectrometer-visual').classList.add('is-measured');
+    $('#instrument-signal').textContent = `${fmt(state.unknownAbsorbance, 3)} A`;
+    renderStandardsTable();
+    renderMeasurementResults();
+    drawSpectrum();
+    $('#unknown-reading').textContent = `${fmt(state.unknownAbsorbance, 3)} A`;
+    $('#unknown-context').textContent = `${state.measurementWavelength} nm`;
+    $('#mass-calculation-data').innerHTML = `For one candy, use <strong>V = ${fmt(state.extractVolumeMl, 1)} mL</strong>, <strong>molar mass = ${fmt(reference.molarMass, 2)} g/mol</strong>, n = cV, and m = nM. Convert the final mass to mg.`;
+    state.identityVerified = false;
+    $('#identity-claim').value = '';
+    $('#spectral-justification').value = '';
+    $('#revise-reference').hidden = true;
+    setFeedback($('#identity-feedback'), 'Compare the reference-standard curves with the dye-extract curve. Use peak wavelength and spectral shape to support your identity claim.');
+    resetCurveBuilder(true);
+    updateQualityList();
+    unlock(3);
+    setFeedback($('#measure-feedback'), `Measurements saved at ${state.measurementWavelength} nm. Compare the spectra and data table; then justify the dye identity and build the standard curve in Step 4.`, 'good');
+  });
+
+  $('#check-identity').addEventListener('click', () => {
+    const claim = $('#identity-claim').value;
+    const evidence = $('#spectral-justification').value.trim();
+    const usesSpectralEvidence = /(lambda|λ|max|peak|wavelength|spectrum|spectra|shape)/i.test(evidence);
+    const referenceMatches = state.referenceDyeKey === candy().dyeKey;
+    if (!claim) {
+      setFeedback($('#identity-feedback'), 'Choose whether the reference and candy extract are consistent with the same dye.', 'bad');
+      return;
+    }
+    if (evidence.length < 25 || !usesSpectralEvidence) {
+      setFeedback($('#identity-feedback'), 'Support the claim with a complete comparison of peak wavelength or spectral shape—not color alone.', 'bad');
+      return;
+    }
+    if (referenceMatches && claim === 'same') {
+      state.identityVerified = true;
+      setAxisControlsEnabled(true);
+      $('#revise-reference').hidden = true;
+      setFeedback($('#identity-feedback'), 'The shared peak position and spectral shape support this dye identity. You may now decide how to construct the standard curve.', 'good');
+      return;
+    }
+    state.identityVerified = false;
+    resetCurveBuilder(false);
+    if (!referenceMatches && claim === 'different') {
+      $('#revise-reference').hidden = false;
+      setFeedback($('#identity-feedback'), 'Your spectrum comparison correctly identifies a mismatch. Choose a new reference dye and remake the standards before quantifying the candy.', 'caution');
+      return;
+    }
+    const cue = referenceMatches
+      ? 'Compare the peak positions again; the reference standards and extract reach their maxima at the same wavelength.'
+      : 'Compare the peak positions again; the reference standards and extract do not reach their maxima at the same wavelength.';
+    setFeedback($('#identity-feedback'), cue, 'caution');
+  });
+
+  $('#revise-reference').addEventListener('click', () => {
+    state.step = 1;
+    state.unlocked = 1;
+    state.referenceDyeKey = '';
+    state.referenceCommitted = false;
+    state.identityVerified = false;
+    state.standardsPrepared = false;
+    state.calibrated = false;
+    state.scanned = false;
+    state.measured = false;
+    state.standardVolumes = Array(6).fill(null);
+    state.standardWaterVolumes = Array(6).fill(null);
+    state.standardConcentrationsStudent = Array(6).fill(null);
+    state.standards = [];
+    state.fit = null;
+    state.measurementWavelength = null;
+    state.unknownAbsorbance = null;
+    state.mixed = false;
+    $('#reference-dye-select').value = '';
+    $('#reference-dye-select').disabled = false;
+    $('#match-rationale').value = '';
+    $('#match-rationale').disabled = false;
+    $('#commit-reference').disabled = false;
+    $('#mix-standards').checked = false;
+    $('#mix-standards').disabled = false;
+    $('#measure-action').disabled = true;
+    $('#identity-claim').value = '';
+    $('#spectral-justification').value = '';
+    $('#revise-reference').hidden = true;
+    $('#spectrum-chart').innerHTML = '';
+    $('#spectrum-legend').hidden = true;
+    $('#spectrometer-visual').classList.remove('is-calibrated', 'is-scanning', 'is-measured');
+    $('#instrument-signal').textContent = 'OFFLINE';
+    applyReferenceDye();
+    renderStandardsTable();
+    renderTubeRack();
+    renderMeasurementResults();
+    resetCurveBuilder(true);
+    setFeedback($('#reference-feedback'), 'Choose a new reference dye and explain your revised reasoning.');
+    setFeedback($('#dilution-feedback'), 'Design a new calibration set for the revised reference dye.');
+    unlock(1);
+    goToStep(1, true);
+  });
+
+  $('#x-axis-choice').addEventListener('change', () => resetCurveBuilder(false));
+  $('#y-axis-choice').addEventListener('change', () => resetCurveBuilder(false));
+  $('#curve-samples-choice').addEventListener('change', () => resetCurveBuilder(false));
+  $('#fit-choice').addEventListener('change', () => resetCurveBuilder(false));
+
+  $('#check-axes').addEventListener('click', () => {
+    const xChoice = $('#x-axis-choice').value;
+    const yChoice = $('#y-axis-choice').value;
+    const samplesChoice = $('#curve-samples-choice').value;
+    const fitChoice = $('#fit-choice').value;
+    if (!xChoice || !yChoice || !samplesChoice || !fitChoice) {
+      setFeedback($('#axis-feedback'), 'Choose both axes, the calibration samples, and a trendline.', 'bad');
+      return;
+    }
+    if (xChoice === 'concentration' && yChoice === 'absorbance' && samplesChoice === 'standards' && fitChoice === 'linear') {
+      state.axesCorrect = true;
+      $('#plot-curve').disabled = false;
+      setFeedback($('#axis-feedback'), 'Your graph setup is consistent with Beer’s law and keeps the unknown out of the calibration fit.', 'good');
+      return;
+    }
+    state.axesCorrect = false;
+    state.curvePlotted = false;
+    $('#plot-curve').disabled = true;
+    setAnalysisEnabled(false);
+    $('#fit-equation').hidden = true;
+    $('#curve-chart').innerHTML = '<p class="text-muted">Reconsider the axes, then check your choices again.</p>';
+    setFeedback($('#axis-feedback'), 'Reconsider what was deliberately changed, what was measured in response, which samples have known concentrations, and the relationship predicted by Beer’s law.', 'caution');
+  });
+
+  $('#plot-curve').addEventListener('click', () => {
+    if (!state.axesCorrect) {
+      setFeedback($('#axis-feedback'), 'Check both axis choices before plotting.', 'bad');
+      return;
+    }
+    state.curvePlotted = true;
+    drawCurve();
+    $('#fit-equation').textContent = `A = ${fmtSci(state.fit.slope, 4)}c ${state.fit.intercept >= 0 ? '+' : '−'} ${fmt(Math.abs(state.fit.intercept), 4)}    R² = ${fmt(state.fit.r2, 4)}`;
+    $('#fit-equation').hidden = false;
+    setAnalysisEnabled(true);
+    setFeedback($('#axis-feedback'), 'Standard points and the best-fit line are now plotted. Use the line to interpret the dye extract.', 'good');
+    setFeedback($('#analysis-feedback'), 'Use c = (A − intercept) ÷ slope to find concentration in M. Then use n = cV and m = nM to calculate dye mass in mg.');
+  });
+
+  $('#check-result').addEventListener('click', () => {
+    const studentValue = Number($('#student-concentration').value);
+    const studentMass = Number($('#student-mass').value);
+    const extractEstimate = (state.unknownAbsorbance - state.fit.intercept) / state.fit.slope;
+    const maxStandard = Math.max(...state.standards.map(p => p.c));
+    const minStandard = Math.min(...state.standards.filter(p => p.c > 0).map(p => p.c));
+    const isInterpolation = extractEstimate >= minStandard && extractEstimate <= maxStandard;
+    const claim = $('#range-claim').value;
+    if (!Number.isFinite(studentValue) || studentValue <= 0) {
+      setFeedback($('#analysis-feedback'), 'Enter a positive extract concentration in M.', 'bad');
+      return;
+    }
+    if (Math.abs(studentValue - extractEstimate * 1e6) <= Math.max(0.02, extractEstimate * 1e6 * 0.05)) {
+      setFeedback($('#analysis-feedback'), 'Your numerical concentration appears to be in µM, but LabPal asks for M.', 'caution');
+      return;
+    }
+    const concentrationCorrect = Math.abs(studentValue - extractEstimate) <= Math.max(1e-10, Math.abs(extractEstimate) * 0.05);
+    const rangeCorrect = claim === (isInterpolation ? 'interpolation' : 'extrapolation');
+    if (!concentrationCorrect) {
+      setFeedback($('#analysis-feedback'), 'The concentration is not consistent with your standard-curve equation. Recheck c = (A − b) ÷ m and the units.', 'bad');
+      return;
+    }
+    if (!claim) {
+      setFeedback($('#analysis-feedback'), 'Concentration is correct. Now classify it as interpolation or extrapolation.', 'caution');
+      return;
+    }
+    if (!rangeCorrect) {
+      setFeedback($('#analysis-feedback'), `Concentration is consistent, but compare it with the ${fmtSci(minStandard)}–${fmtSci(maxStandard)} M standard range.`, 'caution');
+      return;
+    }
+    if (!Number.isFinite(studentMass) || studentMass <= 0) {
+      setFeedback($('#analysis-feedback'), 'The concentration and range claim are consistent. Now enter the calculated dye mass in mg.', 'caution');
+      return;
+    }
+    const expectedMassMg = extractEstimate * state.extractVolumeMl * referenceDye().molarMass;
+    const massCorrect = Math.abs(studentMass - expectedMassMg) <= Math.max(0.0001, Math.abs(expectedMassMg) * 0.05);
+    if (!massCorrect) {
+      setFeedback($('#analysis-feedback'), 'The concentration is consistent, but the dye mass is not. Check moles = concentration × extract volume in liters, then convert grams to mg.', 'bad');
+      return;
+    }
+    state.complete = true;
+    root.querySelector('[data-step="3"]').classList.add('is-complete');
+    updateProgress();
+    const evidence = isInterpolation ? 'within the calibrated range' : 'outside the calibrated range, so the concentration is less defensible';
+    setFeedback($('#analysis-feedback'), `Your dye identity, concentration, and mass are internally consistent. The extract result is ${evidence}. Record your values in the LabPal candy data table.`, isInterpolation ? 'good' : 'caution');
+    drawCurve();
+  });
+
+  $('#new-trial').addEventListener('click', () => {
+    state.step = 0;
+    state.unlocked = 0;
+    state.extracted = false;
+    state.standardsPrepared = false;
+    state.calibrated = false;
+    state.scanned = false;
+    state.measured = false;
+    state.complete = false;
+    state.referenceDyeKey = '';
+    state.referenceCommitted = false;
+    state.identityVerified = false;
+    state.trialFactor = 0.42 + Math.random() * 0.27;
+    state.standardVolumes = Array(6).fill(null);
+    state.standardWaterVolumes = Array(6).fill(null);
+    state.standardConcentrationsStudent = Array(6).fill(null);
+    state.standards = [];
+    state.fit = null;
+    state.wavelength = 550;
+    state.measurementWavelength = null;
+    state.axesCorrect = false;
+    state.curvePlotted = false;
+    state.hiddenSpectra = [];
+    state.unknownAbsorbance = null;
+    state.mixed = false;
+    state.wiped = false;
+    state.rinsed = false;
+    state.predicted = false;
+    $('#candy-select').disabled = false;
+    $('#reference-dye-select').value = '';
+    $('#reference-dye-select').disabled = false;
+    $('#match-rationale').value = '';
+    $('#match-rationale').disabled = false;
+    $('#commit-reference').disabled = false;
+    $('#extract-volume').disabled = false;
+    $('#extract-time').disabled = false;
+    $('#prediction').value = '';
+    $('#mix-standards').checked = false;
+    $('#mix-standards').disabled = false;
+    $('#blank-select').value = 'air';
+    $('#wavelength').value = '550';
+    $('#wavelength-value').textContent = '550 nm';
+    $('#measure-action').disabled = true;
+    $('#wipe-cuvette').checked = false;
+    $('#rinse-cuvette').checked = false;
+    $('#student-concentration').value = '';
+    $('#student-mass').value = '';
+    $('#range-claim').value = '';
+    $('#identity-claim').value = '';
+    $('#spectral-justification').value = '';
+    $('#revise-reference').hidden = true;
+    $('#extract-action').disabled = false;
+    $('#swirl-again').hidden = true;
+    $('#swirl-again').disabled = false;
+    $('.candy').classList.remove('is-dissolved');
+    $('#extract-apparatus').classList.remove('swirl');
+    $('#extract-beaker').classList.remove('dissolving');
+    $('#extract-beaker').style.setProperty('--fill-strength', '0%');
+    $('#spectrometer-visual').classList.remove('is-calibrated', 'is-scanning', 'is-measured');
+    $('#instrument-signal').textContent = 'OFFLINE';
+    setFeedback($('#extract-feedback'), 'The dye identity and amount are unknown. Record your candy and extraction volume as you would in the lab.');
+    setFeedback($('#reference-feedback'), 'Candy color can guide an initial choice, but the measured spectrum must support the identity.');
+    setFeedback($('#prediction-feedback'), '');
+    setFeedback($('#dilution-feedback'), 'You may change the stock and water volumes before preparing the set.');
+    setFeedback($('#calibration-feedback'), 'Choose what belongs in the blank cuvette.');
+    setFeedback($('#scan-feedback'), 'First calibrate, then scan the dye extract to collect its spectrum.');
+    setFeedback($('#measure-feedback'), 'Complete steps 1-3 before measuring absorbance.');
+    setFeedback($('#identity-feedback'), 'Use the measured curves to decide whether your reference dye is appropriate before quantifying the candy extract.');
+    setFeedback($('#analysis-feedback'), 'Use the standard-curve equation to find concentration; then use the extraction volume and molar mass to find dye mass.');
+    $('#spectrum-chart').innerHTML = '';
+    $('#spectrum-legend').hidden = true;
+    $('#spectrum-legend').innerHTML = '';
+    $('#curve-chart').innerHTML = '';
+    $('#detector-reading').textContent = '—';
+    $('#detector-note').textContent = 'Scan the extract to collect a spectrum.';
+    $('#unknown-reading').textContent = '—';
+    $('#fit-equation').textContent = 'A = —';
+    $('#mass-calculation-data').textContent = 'After finding concentration, use n = cV and m = nM to determine the dye mass in one candy.';
+    $('#quality-list').innerHTML = '';
+    renderMeasurementResults();
+    resetCurveBuilder(true);
+    applyCandy();
+    applyReferenceDye();
+    unlock(0);
+    goToStep(0, true);
+  });
+
+  $$('[data-step-button]').forEach((button, index) => button.addEventListener('click', () => goToStep(index)));
+  const resizeObserver = new ResizeObserver(() => {
+    if (state.step === 2 && state.scanned) drawSpectrum();
+    if (state.step === 3 && state.measured && state.curvePlotted) drawCurve();
+  });
+  resizeObserver.observe($('#spectrum-chart'));
+  resizeObserver.observe($('#curve-chart'));
+
+  applyCandy();
+  applyReferenceDye();
+  resetCurveBuilder(true);
+  // Beaker fill height is synchronized by applyCandy().
+  goToStep(0);
+})();
+</script>
