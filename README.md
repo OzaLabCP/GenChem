@@ -8,6 +8,12 @@ Interactive simulators and teaching materials for general chemistry.
 | --- | --- | --- |
 | Absorption spectroscopy | `simulators/absorption-spectroscopy-simulator.html` | Candy dye lab: dissolve a candy coating, prepare a blank and five standards, calibrate and find λmax, then use a standard curve to determine the dye concentration and identify the reference dye. |
 
+## Review guides
+
+| Guide | File | Description |
+| --- | --- | --- |
+| CHEM 1120 final review | `review-guides/chem1120-final-review.html` | Interactive final-exam review: 32 skill cards across four units plus 13 integrative challenges, with practice questions, hints, and simulations. A complete single-file page: open it directly in a browser, or host it and embed it with an iframe. |
+
 ## Embedding a simulator
 
 Each simulator is a self-contained HTML fragment (a `<style>` block, markup, and an
