@@ -33,6 +33,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,.btn{font:inherit;font-size:13.5px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 button:hover,.btn:hover{border-color:var(--cobalt)}
 button.pri{background:var(--cobalt);border-color:var(--cobalt);color:var(--surface)}
+.dnbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--cobalt-soft);border:1.5px solid var(--cobalt);border-radius:10px;padding:12px 16px;margin:14px 0}
+.dnbar .dntxt{flex:1 1 240px;font-size:14.5px;color:var(--ink);line-height:1.4}.dnbar .dntxt b{display:block;font-size:15px}
+button.dn{background:var(--cobalt);border-color:var(--cobalt);color:var(--surface);font-weight:700;padding:10px 18px;font-size:15px;white-space:nowrap}
+button.dn:hover{filter:brightness(1.08)}
+button.dnq{border:1.5px solid var(--cobalt);color:var(--cobalt);background:var(--cobalt-soft);font-weight:700}
+button.dnq:hover{background:var(--cobalt);color:var(--surface)}
 button.quiet{border-color:transparent;background:transparent;color:var(--muted);text-decoration:underline;padding-inline:6px}
 button:disabled{opacity:.5;cursor:default}
 button[aria-pressed="true"]{background:var(--cobalt-soft);border-color:var(--cobalt);color:var(--cobalt)}
@@ -15402,6 +15408,14 @@ svg.jstrip{width:100%}
     return h;
   }
 
+  // A clearly visible "Different numbers" panel: same challenge, new numbers.
+  function dnBar(id) {
+    var v = st(id).ver;
+    return '<div class="dnbar"><button class="dn" data-chv="new">&#8635; Different numbers</button><div class="dntxt"><b>' +
+      (v ? 'You are working version ' + (v + 1) + ' of this challenge.' : 'Want more practice on this challenge?') + '</b>' +
+      (v ? 'Same skills, new numbers. Press the button for another version.' : 'Press the button to get the same challenge with a different set of numbers.') + '</div></div>';
+  }
+
   function renderOne(id) {
     var c = cur(id);
     if (!c) return '<p class="lede">That challenge is not in the bank.</p>';
@@ -15410,7 +15424,7 @@ svg.jstrip{width:100%}
     h += '<div class="chips"><span class="chip">' + c.parts.length + ' parts</span>' +
       '<span class="chip">Use it to Think it through</span><span class="chip">' + c.cards.length + ' skills</span>' +
       '<span id="chChip">' + chip(c.id) + '</span></div>';
-    if (hasVariants(c.id)) h += '<div class="row" style="margin:6px 0 2px"><button data-chv="new">Different numbers</button>' +
+    if (hasVariants(c.id)) h += dnBar(c.id);
       '<span class="proto">' + (st(c.id).ver ? 'Showing a different version of this challenge (version ' + (st(c.id).ver + 1) + '). Same skills, new numbers.' : 'Want more practice? Press Different numbers for the same challenge with new numbers.') + '</span></div>';
     h += '<div class="panel"><div class="zone-h">What you’re given</div><p class="prose" style="margin:0;font-size:16px">' + c.setup + '</p></div>';
     h += '<div class="panel"><div class="zone-h">Cards to review for this challenge</div><div class="row">' +
@@ -15420,7 +15434,8 @@ svg.jstrip{width:100%}
     h += '<section class="panel" style="margin-top:16px"><div class="practice-h"><h2>Work the parts</h2>' +
       '<span class="prog" id="chProg">' + doneCount(c) + ' of ' + c.parts.length + ' done</span></div>' +
       '<div class="bar-p"><i id="chBar" style="width:' + (doneCount(c) * 100 / c.parts.length).toFixed(0) + '%"></i></div>' +
-      '<div id="chParts">' + c.parts.map(function (p) { return partHTML(c, p); }).join("") + '</div></section>';
+      '<div id="chParts">' + c.parts.map(function (p) { return partHTML(c, p); }).join("") + '</div>' +
+      (hasVariants(c.id) ? '<div class="dnbar"><button class="dn" data-chv="new">&#8635; Different numbers</button><div class="dntxt"><b>Finished, or want another try?</b>Get this challenge again with a different set of numbers.</div></div>' : '') + '</section>';
     h += '<div class="deeper"><button data-go="challenges">All challenges</button>' +
       '<button data-go="map">Course map</button><span class="proto">Scope: ' + c.scope + '</span></div>';
     return h;
@@ -16870,8 +16885,8 @@ function renderQ(q, i){
     h += '<label for="ta-'+q.id+'">Write your answer first, then compare</label><textarea id="ta-'+q.id+'">'+(s.last?esc(s.last):"")+'</textarea>';
   }
   h += '<div class="row">';
-  if (q.format==="self"){ h += '<button class="pri" data-act="compare">See the answer and compare</button>'; if (q.newNumbers) h += '<button data-act="new">Different numbers</button>'; }
-  else { h += '<button class="pri" data-act="check"'+(locked?" disabled":"")+'>Check</button><button data-act="hint"'+(locked?" disabled":"")+'>Hint</button><button data-act="show"'+(locked?" disabled":"")+'>Not sure, show me</button>'; if (q.newNumbers) h += '<button data-act="new">Different numbers</button>'; }
+  if (q.format==="self"){ h += '<button class="pri" data-act="compare">See the answer and compare</button>'; if (q.newNumbers) h += '<button class="dnq" data-act="new">&#8635; Different numbers</button>'; }
+  else { h += '<button class="pri" data-act="check"'+(locked?" disabled":"")+'>Check</button><button data-act="hint"'+(locked?" disabled":"")+'>Hint</button><button data-act="show"'+(locked?" disabled":"")+'>Not sure, show me</button>'; if (q.newNumbers) h += '<button class="dnq" data-act="new">&#8635; Different numbers</button>'; }
   h += '<button class="quiet" data-act="skip">Skip</button></div><div class="fbx" tabindex="-1"></div>';
   box.innerHTML = h;
   if (s.fb) $(".fbx", box).innerHTML = s.fb;
